@@ -87,6 +87,9 @@
 /release/
 /Release/
 
+#bdd
+.db
+
 # --- Makefiles et CMake ---
 CMakeFiles/
 CMakeCache.txt

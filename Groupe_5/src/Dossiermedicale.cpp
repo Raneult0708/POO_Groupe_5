@@ -1,0 +1,138 @@
+#include "../include/Dossiermedicale.h"
+#include <fstream>
+#include <iostream>
+#include "../include/Prescription.h"
+#include <string>
+using namespace std;
+
+
+//  CONSTRUCTEUR
+Dossiermedical::Dossiermedical(){
+
+}
+Dossiermedical::Dossiermedical(string num, const Patient& p)
+    : iddossiermedicale(num), patient(p)
+{
+    dateCreation = std::time(nullptr);
+    dateDerniereModif = dateCreation;
+    statut = false;
+}
+
+
+//getters and setters
+string Dossiermedical::GetIddossiermedicale() const{
+    return iddossiermedicale;
+}
+void Dossiermedical::SetIddossiermedicale(string id){
+    iddossiermedicale = id;
+}
+string Dossiermedical::GetDateCreation() const{
+    return dateCreation;
+}
+void Dossiermedical::SetDateCreation(string DateCreation_par){
+    dateCreation = DateCreation_par;
+}
+string Dossiermedical::GetDateDerniereModif() const{
+    return dateDerniereModif;
+}
+void Dossiermedical::SetDateDerniereModif(string DateDerniereModif_par){
+    dateDerniereModif = DateDerniereModif_par;
+}
+bool Dossiermedical::GetStatut() const{
+    return statut;
+}
+void Dossiermedical::SetStatut(bool statut_par){
+    statut = statut_par;
+}
+bool Dossiermedical::GetauthforAdminByMed() const{
+    return authforAdminByMed;
+}
+void Dossiermedical::SetauthforAdminByMed(bool authforAdminByMed_par){
+    authforAdminByMed = authforAdminByMed_par;
+}
+Patient Dossiermedical::GetPatient(){
+    return patient;
+}
+void Dossiermedical::SetPatient(const Patient& pat){
+    patient = pat;
+}
+vector<Antecedent> Dossiermedical::GetAntecedents(){
+    return antecedents;
+}
+void Dossiermedical::SetAntecedents(vector<Antecedent> antecedents_par){
+    antecedents = antecedents_par;
+}
+vector<Consultation> Dossiermedical::GetConsulations(){
+    return consultations;
+}
+void Dossiermedical::SetConsultations(vector<Consultation> consultations_par){
+    consultations = consultations_par;
+}
+vector<Prescription> Dossiermedical::GetPrescriptions(){
+    return prescriptions;
+}
+void Dossiermedical::SetPrescriptions(vector<Prescription> prescriptions_par){
+    prescriptions = prescriptions_par;
+}
+vector<Examenmedical> Dossiermedical::GetExamens(){
+    return examens;
+}
+void Dossiermedical::Setexamens(vector<Examenmedical> examens_par){
+    examens = examens_par;
+}
+
+//  AJOUTER CONSULTATION
+void Dossiermedical::ajouterConsultation(const Consultation& c)
+{
+    consultations.push_back(c);
+    dateDerniereModif = std::time(nullptr);
+}
+
+// ==================== AJOUTER PRESCRIPTION ======================
+void Dossiermedical::ajouterPrescription(const Prescription& p)
+{
+    prescriptions.push_back(p);
+    dateDerniereModif = std::time(nullptr);
+}
+
+// ==================== AJOUTER EXAMEN ======================
+void Dossiermedical::ajouterExamen(const Examenmedical& e)
+{
+    examens.push_back(e);
+    dateDerniereModif = std::time(nullptr);
+}
+
+// ARCHIVER LE DOSSIER
+bool Dossiermedical::archiver()
+{
+    if (statut == true)
+        return false;
+
+    statut = "Archivé";
+    dateDerniereModif = std::time(nullptr);
+    return true;
+}
+
+// EXPORTER EN CSV
+bool Dossiermedical::exporterCSV(const std::string& path) const {
+    ofstream file(path);
+
+    if (!file.is_open())
+    {
+        cerr << "Erreur : impossible d'ouvrir le fichier pour l'export." << endl;
+        return false;
+    }
+
+    file << "Numero Matricule;" << iddossiermedicale << "\n";
+    file << "Statut;" << statut << "\n";
+    file << "Date Creation;" << dateCreation << "\n";
+    file << "Date Derniere Modif;" << dateDerniereModif << "\n";
+    file << "\nConsultations;" << consultations.size() << "\n";
+    file << "Prescriptions;" << prescriptions.size() << "\n";
+    file << "Examens;" << examens.size() << "\n";
+
+    file.close();
+
+    return true;
+}
+
