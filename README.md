@@ -26,3 +26,22 @@ cmake -G "CodeBlocks - Unix Makefiles" ..
 
 
  Ne pas oublier les deux points .. → ils disent à CMake d’aller lire le CMakeLists.txt dans le dossier parent.
+
+
+ 🔹 1) Installer CMake
+
+Sans CMake → impossible de générer le projet Code::Blocks.
+
+✔️ Sous Windows :
+
+Télécharger : https://cmake.org/download/
+
+Prendre Windows x64 Installer.
+
+🔸 IMPORTANT → Cocher "Add CMake to PATH" pendant l'installation.
+
+✔️ Sous Linux (Ubuntu / Debian) :
+sudo apt install cmake
+
+✔️ Sous macOS :
+brew install cmake
