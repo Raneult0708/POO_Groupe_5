@@ -824,15 +824,12 @@ Examenmedical Database::getExamenById(const string& id) {
 
     if (sqlite3_step(stmt) == SQLITE_ROW) {
         e.setIdExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
-        e.setTypeExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
-        e.setDateExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
-        e.setResultat(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
-        const char* prof_id_cstr = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4));
-        std::string prof_id = prof_id_cstr ? prof_id_cstr : "";
-        user added_by_user = getUserById(prof_id);
-
-        //e.setRealisePa()
-        e.setFichierJoint(reinterpret_cast<const char*>(sqlite3_column_text(stmt,5)));
+        e.setIdDossierMedical(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
+        e.setTypeExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        e.setDateExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+        e.setResultat(reinterpret_cast<const char*>(sqlite3_column_text(stmt,4)));
+        e.setRealisePar(reinterpret_cast<const char*>(sqlite3_column_text(stmt,5)));
+        e.setFichierJoint(reinterpret_cast<const char*>(sqlite3_column_text(stmt,6)));
     }
 
     sqlite3_finalize(stmt);
@@ -852,15 +849,12 @@ vector<Examenmedical> Database::getAllExamensByIdDossier(const string& idDossier
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         Examenmedical e;
         e.setIdExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
-        e.setTypeExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
-        e.setDateExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
-        e.setResultat(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
-        const char* prof_id_cstr = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4));
-        std::string prof_id = prof_id_cstr ? prof_id_cstr : "";
-        user added_by_user = getUserById(prof_id);
-
-        //e.setRealisePa()
-        e.setFichierJoint(reinterpret_cast<const char*>(sqlite3_column_text(stmt,5)));
+        e.setIdDossierMedical(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
+        e.setTypeExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        e.setDateExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+        e.setResultat(reinterpret_cast<const char*>(sqlite3_column_text(stmt,4)));
+        e.setRealisePar(reinterpret_cast<const char*>(sqlite3_column_text(stmt,5)));
+        e.setFichierJoint(reinterpret_cast<const char*>(sqlite3_column_text(stmt,6)));
         list.push_back(e);
     }
 
@@ -894,7 +888,7 @@ void Database::saveExamenmedical(const Examenmedical& e){
     sqlite3_bind_text(stmt, 3, e.getTypeExamen().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 4, e.getDateExamen().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 5, e.getResultat().c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 6, e.getRealisePar().Getid().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 6, e.getRealisePar().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 7, e.getFichierJoint().c_str(), -1, SQLITE_TRANSIENT);
 
     if (sqlite3_step(stmt) != SQLITE_DONE) {

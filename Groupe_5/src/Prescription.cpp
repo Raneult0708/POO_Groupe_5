@@ -1,29 +1,28 @@
 #include "../include/Prescription.h"
 #include "../include/Healthcareprof.h"
+#include "../include/Database.h"
 #include <iostream>
 
 using namespace std;
 
 #include <string>
 
+int Prescription::compteurprescrip = Database::getInstance().getPrescriptionCount();
+
 // ================== CONSTRUCTEUR ==================
 Prescription::Prescription(){
 
 }
-Prescription::Prescription(string id,
+Prescription::Prescription(
                            string meds,
                            string pos,
                            string debut,
                            string fin,
-                           Healthcareprof doc)
-    : idPrescription(id),
-      medicament(meds),
-      posologie(pos),
-      dateDebut(debut),
-      dateFin(fin),
-      prescripteur(doc)
+                           string doc)
 {
     // le code est propre ici
+    this->idPrescription = generer_id();
+    this->medicament = med;
 }
 
 //getters and setters
@@ -114,3 +113,16 @@ std::ostream& operator<<(std::ostream& os, const Prescription& obj) {
     // 2. Retournez le flux pour permettre l'enchaînement.
     return os;
 }
+
+string Prescription::generer_id(){
+
+    const string id_base = "PRES";
+    int id_pre = Prescription::compteurprescrip + 1;
+    if (id_pre < 10){
+        return id_base + "00" + to_string(id_pre);
+    }else if (id_pre < 100 && id_pre >= 10){
+        return id_base + "0" + to_string(id_pre);
+    }else {
+        return id_base + to_string(id_pre);
+    }
+};

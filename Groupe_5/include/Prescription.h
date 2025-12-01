@@ -17,7 +17,7 @@ private:
     std::string posologie;
     std::string dateDebut;
     std::string dateFin;
-    Healthcareprof prescripteur;
+    string prescripteur;
     bool estValidee;
     string IdDossierMedical;
 
@@ -28,10 +28,12 @@ public:
                  std::string posologie,
                  std::string dateDebut,
                  std::string dateFin,
-                 Healthcareprof medecin);
-    
-    
+                 string medecin);
+
+
     friend std::ostream& operator<<(std::ostream& os, const Prescription& obj);
+    string generer_id();
+    static int compteurprescrip;
 
     //getters and setters
     string GetidPrescription() const;

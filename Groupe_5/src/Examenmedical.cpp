@@ -1,23 +1,29 @@
 #include "../include/Examenmedical.h"
+#include "../include/Database.h"
 
 #include <iostream>
 #include <string>
 using namespace std;
 
 // --- Constructeur complet ---
-Examenmedical::Examenmedical(const std::string& id,
+int Examenmedical::compteurexamemedi = Database::getInstance().getExamenmedicalCount();
+
+Examenmedical::Examenmedical(
                              const std::string& type,
-                             const string& date,
                              const std::string& resultat,
-                             const Healthcareprof& pro,
-                             const std::string& fichier)
-    : idExamen(id),
-      typeExamen(type),
-      dateExamen(date),
-      resultat(resultat),
-      realisePar(pro),
-      fichierJoint(fichier)
-{}
+                             const string& idpro,
+                             const string& iddos
+                            )
+
+{
+    this->idExamen = generer_id();
+    create_date();
+    this->typeExamen = type;
+    this->resultat = resultat;
+    this->IdDossierMedical = iddos;
+    this->realisePar = Database::getInstance().getUserById(idpro).Getnom() + Database::getInstance().getUserById(idpro).Getprenom();
+
+}
 
 // --- Getters ---
 std::string Examenmedical::getIdExamen() const {
@@ -36,7 +42,7 @@ std::string Examenmedical::getResultat() const {
     return resultat;
 }
 
-Healthcareprof Examenmedical::getRealisePar() const {
+string Examenmedical::getRealisePar() const {
     return realisePar;
 }
 
@@ -64,8 +70,8 @@ void Examenmedical::setResultat(const std::string& res) {
     resultat = res;
 }
 
-void Examenmedical::setRealisePar(const Healthcareprof& pro) {
-    realisePar = pro;
+void Examenmedical::setRealisePar(const string& idpro) {
+    realisePar = Database::getInstance().getUserById(idpro).Getnom() + Database::getInstance().getUserById(idpro).Getprenom();;
 }
 
 void Examenmedical::setFichierJoint(const std::string& fichier) {
@@ -85,4 +91,32 @@ std::ostream& operator<<(std::ostream& os, const Examenmedical& obj) {
     
     // 2. Retournez le flux pour permettre l'enchaînement.
     return os;
+}
+
+string Examenmedical::generer_id(){
+
+    const string id_base = "EXM";
+    int id_pre = Examenmedical::compteurexamemedi + 1;
+    if (id_pre < 10){
+        return id_base + "00" + to_string(id_pre);
+    }else if (id_pre < 100 && id_pre >= 10){
+        return id_base + "0" + to_string(id_pre);
+    }else {
+        return id_base + to_string(id_pre);
+    }
+};
+
+
+void Examenmedical::create_date(){
+    auto now = std::time(nullptr);
+    auto tm = *std::localtime(&now);
+
+
+    this->dateExamen = std::to_string(tm.tm_year + 1900) + "-" +
+                    (tm.tm_mon + 1 < 10 ? "0" : "") + std::to_string(tm.tm_mon + 1) + "-" +
+                    (tm.tm_mday < 10 ? "0" : "") + std::to_string(tm.tm_mday) + " " +
+                    (tm.tm_hour < 10 ? "0" : "") + std::to_string(tm.tm_hour) + ":" +
+                    (tm.tm_min < 10 ? "0" : "") + std::to_string(tm.tm_min) + ":" +
+                    (tm.tm_sec < 10 ? "0" : "") + std::to_string(tm.tm_sec);
+
 }

@@ -12,7 +12,7 @@ private:
     std::string typeExamen;
     string dateExamen;
     std::string resultat;
-    Healthcareprof realisePar;
+    string realisePar;
     std::string fichierJoint;
     string IdDossierMedical;
 
@@ -20,20 +20,22 @@ public:
     // --- Constructeurs ---
     Examenmedical() = default;
 
-    Examenmedical(const std::string& id,
+    Examenmedical(
                   const std::string& type,
-                  const string& date,
                   const std::string& resultat,
-                  const Healthcareprof& pro,
-                  const std::string& fichier);
+                  const string& idpro,
+                  const std::string& iddos);
     friend std::ostream& operator<<(std::ostream& os, const Examenmedical& obj);
+    string generer_id();
+    static int compteurexamemedi;
+    void create_date();
 
     // --- Getters ---
     std::string getIdExamen() const;
     std::string getTypeExamen() const;
     string getDateExamen() const;
     std::string getResultat() const;
-    Healthcareprof getRealisePar() const;
+    string getRealisePar() const;
     std::string getFichierJoint() const;
     string getIdDossierMedical() const;
 
@@ -42,7 +44,7 @@ public:
     void setTypeExamen(const std::string& type);
     void setDateExamen(const string& date);
     void setResultat(const std::string& res);
-    void setRealisePar(const Healthcareprof& pro);
+    void setRealisePar(const string& pro);
     void setFichierJoint(const std::string& fichier);
     void setIdDossierMedical(const string& IdDossierMedical);
 };

@@ -395,6 +395,20 @@ while (continuer_main)
                                     }
                                 case 3:
                                     {
+                                        cout << "Quel est l'id du dossier médical concerné ?" << endl ;
+                                        string iddos;
+                                        cin >> iddos;
+                                        cout << "Type de l'examen : " << endl;
+                                        string type;
+                                        cin >> type;
+                                        cout << "Résultat de l'examen : " << endl;
+                                        string resultat;
+                                        cin >> resultat;
+                                        string idpro = h.Getid();
+                                        Examenmedical exam(type, resultat, idpro, iddos);
+                                        Database::getInstance().saveExamenmedical(exam);
+                                        break;
+
 
                                         break;
                                     }
