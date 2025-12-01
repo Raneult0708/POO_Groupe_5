@@ -14,15 +14,24 @@ Prescription::Prescription(){
 
 }
 Prescription::Prescription(
+                        string iddos,
                            string meds,
-                           string pos,
-                           string debut,
-                           string fin,
-                           string doc)
+                           string poso,
+                           string datedebut,
+                           string datefin,
+                           string iddoc)
 {
     // le code est propre ici
     this->idPrescription = generer_id();
-    this->medicament = med;
+    this->medicament = meds;
+    this->posologie = poso;
+    this->dateDebut = datedebut;
+    this->dateFin = datefin;
+    this->IdDossierMedical = iddos;
+    this->estValidee = 1;
+    this->prescripteur = Database::getInstance().getUserById(iddoc).Getnom() + Database::getInstance().getUserById(iddoc).Getnom() ;
+
+
 }
 
 //getters and setters
@@ -32,11 +41,12 @@ string Prescription::GetidPrescription() const{
 void Prescription::SetidPrescription(string i){
     idPrescription = i;
 }
-Healthcareprof Prescription::Getprescripteur() const{
+string Prescription::Getprescripteur() const{
     return prescripteur;
 }
-void Prescription::Setprescripteur(Healthcareprof p){
-    prescripteur = p;
+void Prescription::Setprescripteur(string p){
+    prescripteur = Database::getInstance().getUserById(p).Getnom() + Database::getInstance().getUserById(p).Getnom() ;
+
 }
 string Prescription::GetdateDebut() const{
     return dateDebut;

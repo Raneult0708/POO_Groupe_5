@@ -560,16 +560,13 @@ Prescription Database::getPrescriptionById(const string& id) {
 
     if (sqlite3_step(stmt) == SQLITE_ROW) {
         p.SetidPrescription(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
-        p.Setmedicament(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
-        p.Setposologie(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
-        p.SetdateDebut(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
-        p.SetdateFin(reinterpret_cast<const char*>(sqlite3_column_text(stmt,4)));
-        const char* prof_id_cstr = (const char*)sqlite3_column_text(stmt, 5);
-        std::string prof_id = prof_id_cstr ? prof_id_cstr : "";
-        user added_by_user = getUserById(prof_id);
-
-        //p.SetPrescripteur();
-        p.SetestValidee(sqlite3_column_int(stmt,6));
+        p.setIdDossierMedical(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
+        p.Setmedicament(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        p.Setposologie(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+        p.SetdateDebut(reinterpret_cast<const char*>(sqlite3_column_text(stmt,4)));
+        p.SetdateFin(reinterpret_cast<const char*>(sqlite3_column_text(stmt,5)));
+        p.Setprescripteur(reinterpret_cast<const char*>(sqlite3_column_text(stmt,6)));
+        p.SetestValidee(sqlite3_column_int(stmt,7));
     }
 
     sqlite3_finalize(stmt);
@@ -589,16 +586,13 @@ vector<Prescription> Database::getAllPrescriptionsByIdDossier(const string& idDo
     while (sqlite3_step(stmt) == SQLITE_ROW) {
         Prescription p;
         p.SetidPrescription(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
-        p.Setmedicament(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
-        p.Setposologie(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
-        p.SetdateDebut(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
-        p.SetdateFin(reinterpret_cast<const char*>(sqlite3_column_text(stmt,4)));
-        const char* prof_id_cstr = (const char*)sqlite3_column_text(stmt, 5);
-        std::string prof_id = prof_id_cstr ? prof_id_cstr : "";
-        user added_by_user = getUserById(prof_id);
-
-        //p.SetPrescripteur();
-        p.SetestValidee(sqlite3_column_int(stmt,6));
+        p.setIdDossierMedical(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
+        p.Setmedicament(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        p.Setposologie(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+        p.SetdateDebut(reinterpret_cast<const char*>(sqlite3_column_text(stmt,4)));
+        p.SetdateFin(reinterpret_cast<const char*>(sqlite3_column_text(stmt,5)));
+        p.Setprescripteur(reinterpret_cast<const char*>(sqlite3_column_text(stmt,6)));
+        p.SetestValidee(sqlite3_column_int(stmt,7));
         list.push_back(p);
     }
 
@@ -632,7 +626,7 @@ void Database::savePrescription(const Prescription& p){
     sqlite3_bind_text(stmt, 4, p.Getposologie().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 5, p.GetdateDebut().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 6, p.GetdateFin().c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 7, p.Getprescripteur().Getid().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 7, p.Getprescripteur().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_int(stmt, 8, p.GetestValidee() ? 1 : 0);
 
     if (sqlite3_step(stmt) != SQLITE_DONE) {

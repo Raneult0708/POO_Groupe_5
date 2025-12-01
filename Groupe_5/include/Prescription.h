@@ -23,7 +23,7 @@ private:
 
 public:
     Prescription();
-    Prescription(std::string id,
+    Prescription(std::string iddos,
                  string med,
                  std::string posologie,
                  std::string dateDebut,
@@ -38,8 +38,8 @@ public:
     //getters and setters
     string GetidPrescription() const;
     void SetidPrescription(string i);
-    Healthcareprof Getprescripteur() const;
-    void Setprescripteur(Healthcareprof p);
+    string Getprescripteur() const;
+    void Setprescripteur(string p);
     string GetdateDebut() const;
     void SetdateDebut(string de);
     string GetdateFin() const;
