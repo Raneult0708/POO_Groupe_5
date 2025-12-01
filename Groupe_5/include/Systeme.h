@@ -5,18 +5,14 @@
 #include <string>
 
 #include "../include/user.h"
-//#include "statistiques.h"
+#include "../include/admin.h"
+#include "../include/Statistiques.h"
+#include "../include/Dossiermedicale.h"
+#include "../include/Medecin.h"
+#include "../include/Infirmier.h"
 
 using namespace std;
 
-
-// Declaration des variables
-class Patient;
-class Medecin;
-class Infirmier;
-class Consultation;
-class DossierMedical;
-class Prescription;
 
 
 
@@ -50,13 +46,16 @@ class Systeme
         vector<Medecin*>& GetlisteMedecins();
         vector<Infirmier*>& GetlisteInfirmiers();
         vector<Consultation*>& GetlisteConsultations();
-        vector<DossierMedical*>& GetlisteDossiers();
+        vector<Dossiermedical*>& GetlisteDossiers();
         vector<Prescription*>& GetlistePrescriptions();
         void afficherMainMenu();
         void afficherAdminMenu();
-        void afficherDossierMedical(long iddossiermedicale);
         void afficherMedecinMenu();
         void afficherInfirmierMenu();
+        void afficherDossierMedical(const string& id_dossier);
+        Dossiermedical dossiermedicalrecover(const string& id_dossier);
+        void afficheroptionajoutdossiermediacl();
+        void afficheroptionsuppressiondossiermediacl();
     protected:
 
     private:
@@ -65,7 +64,7 @@ class Systeme
         vector<Medecin*> listeMedecins;
         vector<Infirmier*> listeInfirmiers;
         vector<Consultation*> listeConsultations;
-        vector<DossierMedical*> listeDossiers;
+        vector<Dossiermedical*> listeDossiers;
         vector<Prescription*> listePrescriptions;
         //Statistiques stats;
 };

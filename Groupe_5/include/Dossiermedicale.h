@@ -39,6 +39,7 @@ public:
     void ajouterConsultation(const Consultation& c);
     void ajouterPrescription(const Prescription& p);
     void ajouterExamen(const Examenmedical& e);
+    Dossiermedical dossiermedicalrecover(const long& id_dossier);
 
     //getters and setters
     string GetIddossiermedicale() const;

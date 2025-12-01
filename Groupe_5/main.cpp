@@ -186,7 +186,7 @@ while (continuer_main)
             string password_input;
             cout << "Entrez votre mot de passe : ";
             cin >> password_input;
-            Healthcareprof h;
+            user h = Database::getInstance().getUserByUsername(username_input);
             if(h.authentifier(username_input, password_input)){
                 cout << "Authentification réussie !" << endl;
                 cout << "================================================================\n\n" << endl;
@@ -203,14 +203,15 @@ while (continuer_main)
                 cin >> new_pwd;
                 if(h.modifier_password(old_pwd, new_pwd)){
                     cout << "Le mot de passse a été bien changé" << endl;
-
+                    h.Setifpasswordischanged(true);
                     break;
                 }else{
-                    cout << "Le mot de passe n'a pas été bien changé, reprenez, il vous reste " << 3 - i << " tentatives." << endl;
+                    cout << "Le mot de passe n'a pas été bien changé, reprenez, il vous reste " << 3 - i + 1 << " tentatives." << endl;
                 }
                 i++;
                 }
                 }
+                if (h.Getifpasswordischanged()){
                 if (h.Getrole() == "infirmier"){
                     bool continuer_infirmier = true;
                     while(continuer_infirmier){
@@ -302,14 +303,130 @@ while (continuer_main)
                         switch (choix_to_use_medecin)
                         {
                         case 1:
-                            /* code */
-                            break;
+                            {
+
+                                cout << "Quel est l'ID du dossier que vous voulez visualiser ? : " << endl;
+                                string id;
+                                cin >> id;
+                                systeme.afficherDossierMedical(id);
+                                break;
+                            }
 
                         case 2:
-                            /* code */
-                            break;
+                            {
+                                cout << "S'agit il d'un ajout (1) ou une suppresion (0) ? " << endl ;
+                                int addordel;
+                                cin >> addordel;
+
+                                break;
+                            }
 
                         case 3:
+                            {
+                                bool continuer_ajout = true;
+                                while (continuer_ajout){
+                                systeme.afficheroptionajoutdossiermediacl();
+                                string ajout_choix;
+                                int choix_to_use_ajout = 0;
+                                try
+                                {
+                                    cout << "Quel est vôtre choix ?" << endl;
+                                    if (!(std::cin >> ajout_choix)) {
+                                        throw std::runtime_error("Erreur de lecture de l'entrée.\n\n");
+                                    }
+                                    if (!std::all_of(ajout_choix.begin(), ajout_choix.end(), ::isdigit)) {
+                                        throw std::invalid_argument("Erreur: Veuillez entrer un chiffre (1, ... , 5), non une lettre ou un mot.\n\n");
+                                    }
+                                    choix_to_use_ajout = stoi(ajout_choix);
+                                    if (choix_to_use_ajout < 1 || choix_to_use_ajout > 5) {
+                                        throw invalid_argument("Choix invalide. Veuillez sélectionner un chiffre entre 1 et 5.\n\n");
+                                    }
+                                    
+                                }
+                                catch(const std::exception& e)
+                                {
+                                    std::cerr << e.what() << '\n';
+                                    std::cin.clear(); // Réinitialise l'état d'erreur (failbit) de cin
+                                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // Vide le buffer jusqu'à la fin de la ligne
+                                    continue;
+                                }
+                                switch (choix_to_use_ajout)
+                                {
+                                case 1:
+                                    {
+                                        cout << "Quel est l'id du dossier médical concerné ?" << endl ;
+                                        string iddos;
+                                        cin >> iddos;
+                                        cout << "Quel est le type d'antécédent ?" << endl ;
+                                        string type;
+                                        cin >> type;
+                                        cout << "Donnez toute la description de l'antécédent (ne toucher la touche entrée que si vous avez totalement fini de mettre toute la description)" << endl ;
+                                        string description;
+                                        cin >> description;
+                                        string idpro = h.Getid();
+                                        Antecedent ant(type, description, idpro, iddos);
+                                        Database::getInstance().saveAntecedent(ant);
+                                        break;
+                                    }
+                                case 2:
+                                    {
+                                        cout << "Quel est l'id du dossier médical concerné ?" << endl ;
+                                        string iddos;
+                                        cin >> iddos;
+                                        cout << "La date où la consutation a commencé sous forme 25-12-02 : " << endl;
+                                        string date;
+                                        cin >> date;
+                                        cout << "L'heure où la consutation a commencé sous forme 15:24:00 : " << endl;
+                                        string heure;
+                                        cin >> heure;
+                                        cout << "Quel est le motif de la consultation ?" << endl;
+                                        string motif;
+                                        cin >> motif;
+                                        cout << "Observations faites " << endl;
+                                        string observation;
+                                        cin >> observation;
+                                        cout << "Diagnostic :" << endl;
+                                        string diagnostic;
+                                        cin >> diagnostic;
+                                        string idpro = h.Getid();
+                                        Consultation cons(idpro, date, heure, motif, observation, diagnostic, iddos, StatutConsultation::Validee);
+                                        Database::getInstance().saveConsultation(cons);
+                                        break;
+                                    }
+                                case 3:
+                                    {
+
+                                        break;
+                                    }
+                                case 4:
+                                    {
+
+                                        break;
+                                    }
+                                case 5:
+                                    {
+                                        continuer_ajout = false;
+                                        break;
+                                    }
+                                
+                                default:
+                                    break;
+                                }
+                                
+                                }
+                                break;
+                            }
+
+                        case 4:
+                            {
+                                cout << "S'agit il d'un ajout (1) ou une suppresion (0) ? " << endl ;
+                                int addordel;
+                                cin >> addordel;
+                                
+                                break;
+                            }
+
+                        case 5:
                             {
                                 Statistiques stats;
                                 stats.importerCSV("data.csv");
@@ -318,14 +435,16 @@ while (continuer_main)
                             /* code */
                             break;
 
-                        case 4:
-
-
-                            break;
-                        case 5:
-                            break;
-
                         case 6:
+
+
+                            break;
+                        case 7:
+                            break;
+                        case 8:
+                            break;
+
+                        case 9:
                             {
                                 continuer_medecin = false;
                                 cout << "Vous venez de vous déconnecter. Bye." << endl;
@@ -337,6 +456,8 @@ while (continuer_main)
                     }
 
                 }
+                }
+                
 
             }else{
                 cout << "Échec de l'authentification." << endl;

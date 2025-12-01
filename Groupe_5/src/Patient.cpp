@@ -164,3 +164,20 @@ void Patient::editPatientData()
 
 
 }
+std::ostream& operator<<(std::ostream& os, const Patient& obj) {
+    // 1. Écrivez le format que vous souhaitez dans le flux 'os'.
+    os << "-- Patient  N°" << obj.GetIdpatient() << endl ;
+    os << "-- Nom : " << obj.Getnom() <<  endl;
+    os << "-- Prénom : " << obj.Getprenom() << endl;
+    os << "-- Âge : " << obj.Getage() <<  endl;
+    os << "-- Taille : " << obj.Gettaille() << endl;
+    os << "-- Poids : " << obj.Getpoids() <<  endl;
+    os << "-- Profession : " << obj.Getprofession() << endl;
+    os << "-- Téléphone : " << obj.Gettelephone() <<  endl;
+    os << "-- Courriel : " << obj.Getcourriel() << endl;
+    os << "-- Situation matrimoniale : " << obj.GetsituationMatrimoniale() <<  endl;
+    os << "-- Résidence : " << obj.Getresidence() << endl;
+    
+    // 2. Retournez le flux pour permettre l'enchaînement.
+    return os;
+}

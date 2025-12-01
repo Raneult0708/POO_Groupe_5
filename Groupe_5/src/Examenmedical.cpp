@@ -74,3 +74,15 @@ void Examenmedical::setFichierJoint(const std::string& fichier) {
 void Examenmedical::setIdDossierMedical(const string& id){
     IdDossierMedical = id;
 }
+
+
+std::ostream& operator<<(std::ostream& os, const Examenmedical& obj) {
+    // 1. Écrivez le format que vous souhaitez dans le flux 'os'.
+    os << "Examen médical  N°" << obj.getIdExamen() << endl ;
+    os << "Type " << obj.getTypeExamen() <<  endl;
+    os << "Résultat : " << obj.getResultat() << endl;
+    os << "Fait le " << obj.getDateExamen() << " , par " << endl;// << obj.getrealisePar() << " ." << endl;
+    
+    // 2. Retournez le flux pour permettre l'enchaînement.
+    return os;
+}

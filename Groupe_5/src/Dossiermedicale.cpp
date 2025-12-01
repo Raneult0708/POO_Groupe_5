@@ -2,6 +2,7 @@
 #include <fstream>
 #include <iostream>
 #include "../include/Prescription.h"
+#include "../include/Database.h"
 #include <string>
 using namespace std;
 
@@ -136,3 +137,19 @@ bool Dossiermedical::exporterCSV(const std::string& path) const {
     return true;
 }
 
+
+Dossiermedical Dossiermedical::dossiermedicalrecover(const long& id_dossier){
+    string id_dossier_to_use = to_string(id_dossier);
+
+    Database& db = Database::getInstance();
+
+    Dossiermedical d = db.getDossierById(id_dossier_to_use);
+    d.SetPatient(db.getPatientByIdDossier(id_dossier_to_use));
+    d.SetAntecedents(db.getAllAntecedentsByIdDossier(id_dossier_to_use));
+    d.SetConsultations(db.getAllConsultationsByIdDossier(id_dossier_to_use));
+    d.Setexamens(db.getAllExamensByIdDossier(id_dossier_to_use));
+    d.SetPrescriptions(db.getAllPrescriptionsByIdDossier(id_dossier_to_use));
+
+    return d;
+
+}

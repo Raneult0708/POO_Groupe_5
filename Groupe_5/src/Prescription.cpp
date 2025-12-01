@@ -103,3 +103,14 @@ bool Prescription::valider()
     estValidee = true;
     return true;
 }
+
+std::ostream& operator<<(std::ostream& os, const Prescription& obj) {
+    // 1. Écrivez le format que vous souhaitez dans le flux 'os'.
+    os << "Prescription  N°" << obj.GetidPrescription() << endl ;
+    os << "  Prendre le médicament " << obj.Getmedicament() <<  endl;
+    os << "  Du  " << obj.GetdateDebut() << " au " << obj.GetdateFin() << ", (" << obj.Getposologie() << ")" << endl;
+    os << "  Fait par " << endl;// << obj.getrealisePar() << " ." << endl;
+    
+    // 2. Retournez le flux pour permettre l'enchaînement.
+    return os;
+}

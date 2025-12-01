@@ -29,6 +29,9 @@ public:
                  std::string dateDebut,
                  std::string dateFin,
                  Healthcareprof medecin);
+    
+    
+    friend std::ostream& operator<<(std::ostream& os, const Prescription& obj);
 
     //getters and setters
     string GetidPrescription() const;

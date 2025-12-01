@@ -26,6 +26,7 @@ public:
                   const std::string& resultat,
                   const Healthcareprof& pro,
                   const std::string& fichier);
+    friend std::ostream& operator<<(std::ostream& os, const Examenmedical& obj);
 
     // --- Getters ---
     std::string getIdExamen() const;

@@ -51,28 +51,32 @@ class Database
         void deletePatient(const Patient& pat);
 
         //concernant les antécédents
-        Antecedent getAntecedentByIdDossier(const string& id);
+        vector<Antecedent> getAllAntecedentsByIdDossier(const string& idDossier);
         int getAntecedentCount();
         void saveAntecedent(const Antecedent& ant);
         void deleteAntecedent(const Antecedent& ant);
+        Antecedent getAntecedentById(const string& id);
 
         //concernant les prescriptions
-        Prescription getPrescriptionByIdDossier(const string& id);
+        vector<Prescription> getAllPrescriptionsByIdDossier(const string& idDossier) ;
         int getPrescriptionCount();
         void savePrescription(const Prescription& pre);
         void deletePrescription(const Prescription& pre);
+        Prescription getPrescriptionById(const string& id);
 
         //concernant les consultations
-        Consultation getConsultationByIdDossier(const string& id);
+        vector<Consultation> getAllConsultationsByIdDossier(const string& idDossier);
         int getConsultationCount();
         void saveConsultation(const Consultation& con);
         void deleteConsultation(const Consultation& con);
+        Consultation getConsultationById(const string& id) ;
 
         //concernant les examens medicaux
-        Examenmedical getExamenmedicalByIdDossier(const string& id);
+        vector<Examenmedical> getAllExamensByIdDossier(const string& idDossier) ;
         int getExamenmedicalCount();
         void saveExamenmedical(const Examenmedical& exa);
         void deleteExamenmedical(const Examenmedical& exa);
+        Examenmedical getExamenById(const string& id);
 
 
 

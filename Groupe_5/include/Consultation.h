@@ -18,7 +18,7 @@ class Consultation
 {
 private:
     std::string idConsultation;
-    Healthcareprof professionnel;
+    string professionnel;
     std::string dateConsultation;
     std::string heureConsultation;
     std::string motif;
@@ -27,25 +27,34 @@ private:
     StatutConsultation statut;
     string IdDossierMedical;
 
+
 public:
     Consultation();
-    Consultation(std::string id,
-                 Healthcareprof pro,
+    Consultation(
+                 string pro,
                  std::string date,
                  std::string heure,
-                 std::string motifInitial);
+                 std::string motifInitial,
+                        string observations,
+                        string diagnostic,
+                        string iddos,
+                        StatutConsultation statut);
+
+
+    friend std::ostream& operator<<(std::ostream& os, const Consultation& obj);
 
     bool valider();
     bool annuler();
     bool modifier(const std::map<std::string, std::string>& changements);
 
     void ajouterPrescription(const Prescription& p);
+    string generer_id();
 
     //getters and setters
     string GetidConsultation() const;
     void SetidConsultation(string i);
-    Healthcareprof Getprofessionnel() const;
-    void Setprofessionnel(Healthcareprof p);
+    string Getprofessionnel() const;
+    void Setprofessionnel(string p);
     string GetdateConsultation() const;
     void SetdateConsultation(string d);
     string GetheureConsultation() const;
@@ -60,6 +69,7 @@ public:
     void Setstatut(StatutConsultation s);
     string getIdDossierMedical() const;
     void setIdDossierMedical(const string& IdDossierMedical);
+    static int compteurscons;
 };
 
 #endif

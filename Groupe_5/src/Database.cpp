@@ -8,7 +8,16 @@ Database::Database(const std::string& dbFile) {
     if (sqlite3_open(dbFile.c_str(), &db)) {
         std::cerr << "Erreur ouverture DB" << std::endl;
     } else {
+        sqlite3_busy_timeout(db, 3000);
+        sqlite3_exec(db, "PRAGMA journal_mode=WAL;", nullptr, nullptr, nullptr);
+
         createTableUser();
+        createTableAntecedent();
+        createTableConsultation();
+        createTableDossierMedical();
+        createTableExamenMedical();
+        createTablePatient();
+        createTablePrescription();
         createAdmin();
     }
 }
@@ -37,7 +46,8 @@ void Database::createTableUser() {
     " email TEXT,"
     " telephone TEXT,"
     " date_creation_compte TEXT,"
-    " dernier_login TEXT"
+    " dernier_login TEXT,"
+    " ifpasswordischanged TEXT"
     ");";
     char* errMsg = nullptr;
     sqlite3_exec(db, sql, nullptr, nullptr, &errMsg);
@@ -52,8 +62,8 @@ void Database::saveUser(const user& u) {
     sqlite3_stmt* stmt;
     const char* sql =
     "INSERT INTO users "
-    "(id, username, passwordhash, nom, prenom, role, email, telephone, date_creation_compte, dernier_login) "
-    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
+    "(id, username, passwordhash, nom, prenom, role, email, telephone, date_creation_compte, dernier_login, ifpasswordischanged) "
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);";
 
     sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
     sqlite3_bind_text(stmt, 1, u.Getid().c_str(), -1, SQLITE_TRANSIENT);
@@ -66,8 +76,8 @@ void Database::saveUser(const user& u) {
     sqlite3_bind_text(stmt, 8, u.Gettelephone().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 9, u.Getdate_creation_compte().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 10, u.Getdernier_login().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 11, 0);
 
-    sqlite3_step(stmt);
     if (sqlite3_step(stmt) != SQLITE_DONE) {
     std::cerr << "Erreur INSERT : " << sqlite3_errmsg(db) << std::endl;
 }
@@ -87,7 +97,7 @@ void Database::deleteUser(const user& u) {
 user Database::getUserByUsername(const std::string& username) {
     sqlite3_stmt* stmt;
     const char* sql =
-    "SELECT id, username, passwordhash, nom, prenom, role, email, telephone, date_creation_compte, dernier_login "
+    "SELECT id, username, passwordhash, nom, prenom, role, email, telephone, date_creation_compte, dernier_login, ifpasswordischanged "
     "FROM users WHERE username = ?;";
 
     sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
@@ -106,6 +116,7 @@ user Database::getUserByUsername(const std::string& username) {
         u.Settelephone(reinterpret_cast<const char*>(sqlite3_column_text(stmt,7)));
         u.Setdate_creation_compte(reinterpret_cast<const char*>(sqlite3_column_text(stmt,8)));
         u.Setdernier_login(reinterpret_cast<const char*>(sqlite3_column_text(stmt,9)));
+        u.Setifpasswordischanged(reinterpret_cast<const char*>(sqlite3_column_text(stmt,10)));
     }
 
 
@@ -117,7 +128,7 @@ user Database::getUserByUsername(const std::string& username) {
 user Database::getUserById(const std::string& id) {
     sqlite3_stmt* stmt;
     const char* sql =
-    "SELECT id, username, passwordhash, nom, prenom, role, email, telephone, date_creation_compte, dernier_login "
+    "SELECT id, username, passwordhash, nom, prenom, role, email, telephone, date_creation_compte, dernier_login, ifpasswordischanged "
     "FROM users WHERE id = ?;";
 
     sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
@@ -136,6 +147,7 @@ user Database::getUserById(const std::string& id) {
         u.Settelephone(reinterpret_cast<const char*>(sqlite3_column_text(stmt,7)));
         u.Setdate_creation_compte(reinterpret_cast<const char*>(sqlite3_column_text(stmt,8)));
         u.Setdernier_login(reinterpret_cast<const char*>(sqlite3_column_text(stmt,9)));
+        u.Setifpasswordischanged(reinterpret_cast<const char*>(sqlite3_column_text(stmt,10)));
     }
 
     sqlite3_finalize(stmt);
@@ -259,7 +271,6 @@ void Database::saveDossier(const Dossiermedical& d){
     sqlite3_bind_text(stmt, 4, d.GetDateCreation().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 5, d.GetDateDerniereModif().c_str(), -1, SQLITE_TRANSIENT);
 
-    sqlite3_step(stmt);
     if (sqlite3_step(stmt) != SQLITE_DONE) {
     std::cerr << "Erreur INSERT : " << sqlite3_errmsg(db) << std::endl;
 }
@@ -374,7 +385,9 @@ void Database::savePatient(const Patient& pat){
     sqlite3_bind_text(stmt, 11, pat.Getcourriel().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 12, pat.GetsituationMatrimoniale().c_str(), -1, SQLITE_TRANSIENT);
 
-    sqlite3_step(stmt);
+    if (sqlite3_step(stmt) != SQLITE_DONE) {
+    std::cerr << "Erreur INSERT : " << sqlite3_errmsg(db) << std::endl;
+}
     sqlite3_finalize(stmt);
 
 }
@@ -401,7 +414,8 @@ void Database::createTableAntecedent(){
     "type TEXT,"
     "description TEXT,"
     "date TEXT,"
-    "ajoutePar TEXT"
+    "ajoutePar TEXT,"
+    " FOREIGN KEY (iddossiermedical) REFERENCES dossiersmedicals(id) ON DELETE CASCADE"
     ");";
     char* errMsg = nullptr;
     sqlite3_exec(db, sql, nullptr, nullptr, &errMsg);
@@ -411,32 +425,56 @@ void Database::createTableAntecedent(){
     }
 
 }
-Antecedent Database::getAntecedentByIdDossier(const string& id){
+Antecedent Database::getAntecedentById(const string& id) {
+    sqlite3_stmt* stmt;
+    const char* sql =
+        "SELECT id, type, description, date, ajoutePar "
+        "FROM antecedents WHERE id = ?;";
+
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+    sqlite3_bind_text(stmt, 1, id.c_str(), -1, SQLITE_TRANSIENT);
+
+    Antecedent ant;
+
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        ant.setIdAntecedent(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
+        ant.setType(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
+        ant.setDescription(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        ant.setDate(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+        ant.setAjoutePar(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4)));
+
+        //ant.setAjoutePar();
+    }
+
+    sqlite3_finalize(stmt);
+    return ant;
+}
+vector<Antecedent> Database::getAllAntecedentsByIdDossier(const string& idDossier) {
     sqlite3_stmt* stmt;
     const char* sql =
         "SELECT id, type, description, date, ajoutePar "
         "FROM antecedents WHERE iddossiermedical = ?;";
 
     sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
-    sqlite3_bind_text(stmt, 1, id.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 1, idDossier.c_str(), -1, SQLITE_TRANSIENT);
 
-    Antecedent a;
+    vector<Antecedent> list;
 
-    if (sqlite3_step(stmt) == SQLITE_ROW) {
-        a.setIdAntecedent((const char*)sqlite3_column_text(stmt, 0));
-        a.setType((const char*)sqlite3_column_text(stmt, 1));
-        a.setDescription((const char*)sqlite3_column_text(stmt, 2));
-        a.setDate((const char*)sqlite3_column_text(stmt, 3));
-        const char* prof_id_cstr = (const char*)sqlite3_column_text(stmt, 4);
-        std::string prof_id = prof_id_cstr ? prof_id_cstr : "";
-        user added_by_user = getUserById(prof_id);
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        Antecedent ant;
+        ant.setIdAntecedent(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
+        ant.setType(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
+        ant.setDescription(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        ant.setDate(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+        ant.setAjoutePar(reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4)));
 
-        //a.setAjoutePar();
+
+        //ant.setAjoutePar();
+        list.push_back(ant);
     }
 
     sqlite3_finalize(stmt);
-    return a;
-
+    return list;
 }
 int Database::getAntecedentCount(){
     sqlite3_stmt* stmt;
@@ -464,9 +502,11 @@ void Database::saveAntecedent(const Antecedent& a){
     sqlite3_bind_text(stmt, 3, a.getType().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 4, a.getDescription().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 5, a.getDate().c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 6, a.getAjoutePar().Getid().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 6, a.getAjoutePar().c_str(), -1, SQLITE_TRANSIENT);
 
-    sqlite3_step(stmt);
+    if (sqlite3_step(stmt) != SQLITE_DONE) {
+    std::cerr << "Erreur INSERT : " << sqlite3_errmsg(db) << std::endl;
+}
     sqlite3_finalize(stmt);
 
 }
@@ -497,7 +537,7 @@ void Database::createTablePrescription(){
     " dateFin TEXT,"
     " prescripteur TEXT,"
     " estValidee INTEGER,"
-    " FOREIGN KEY (iddossiermedical) REFERENCES dossiermedicals(id) ON DELETE CASCADE"
+    " FOREIGN KEY (iddossiermedical) REFERENCES dossiersmedicals(id) ON DELETE CASCADE"
     ");";
     char* errMsg = nullptr;
     sqlite3_exec(db, sql, nullptr, nullptr, &errMsg);
@@ -507,8 +547,63 @@ void Database::createTablePrescription(){
     }
 
 }
-Prescription Database::getPrescriptionByIdDossier(const string& id){
+Prescription Database::getPrescriptionById(const string& id) {
+    sqlite3_stmt* stmt;
+    const char* sql =
+        "SELECT id, medicament, posologie, dateDebut, dateFin, prescripteur, estValidee "
+        "FROM prescriptions WHERE id = ?;";
 
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+    sqlite3_bind_text(stmt, 1, id.c_str(), -1, SQLITE_TRANSIENT);
+
+    Prescription p;
+
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        p.SetidPrescription(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
+        p.Setmedicament(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
+        p.Setposologie(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        p.SetdateDebut(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+        p.SetdateFin(reinterpret_cast<const char*>(sqlite3_column_text(stmt,4)));
+        const char* prof_id_cstr = (const char*)sqlite3_column_text(stmt, 5);
+        std::string prof_id = prof_id_cstr ? prof_id_cstr : "";
+        user added_by_user = getUserById(prof_id);
+
+        //p.SetPrescripteur();
+        p.SetestValidee(sqlite3_column_int(stmt,6));
+    }
+
+    sqlite3_finalize(stmt);
+    return p;
+}
+vector<Prescription> Database::getAllPrescriptionsByIdDossier(const string& idDossier) {
+    sqlite3_stmt* stmt;
+    const char* sql =
+        "SELECT id, medicament, posologie, dateDebut, dateFin, prescripteur, estValidee "
+        "FROM prescriptions WHERE iddossiermedical = ?;";
+
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+    sqlite3_bind_text(stmt, 1, idDossier.c_str(), -1, SQLITE_TRANSIENT);
+
+    vector<Prescription> list;
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        Prescription p;
+        p.SetidPrescription(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
+        p.Setmedicament(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
+        p.Setposologie(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        p.SetdateDebut(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+        p.SetdateFin(reinterpret_cast<const char*>(sqlite3_column_text(stmt,4)));
+        const char* prof_id_cstr = (const char*)sqlite3_column_text(stmt, 5);
+        std::string prof_id = prof_id_cstr ? prof_id_cstr : "";
+        user added_by_user = getUserById(prof_id);
+
+        //p.SetPrescripteur();
+        p.SetestValidee(sqlite3_column_int(stmt,6));
+        list.push_back(p);
+    }
+
+    sqlite3_finalize(stmt);
+    return list;
 }
 int Database::getPrescriptionCount(){
     sqlite3_stmt* stmt;
@@ -540,7 +635,9 @@ void Database::savePrescription(const Prescription& p){
     sqlite3_bind_text(stmt, 7, p.Getprescripteur().Getid().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_int(stmt, 8, p.GetestValidee() ? 1 : 0);
 
-    sqlite3_step(stmt);
+    if (sqlite3_step(stmt) != SQLITE_DONE) {
+    std::cerr << "Erreur INSERT : " << sqlite3_errmsg(db) << std::endl;
+}
     sqlite3_finalize(stmt);
 
 }
@@ -571,7 +668,7 @@ void Database::createTableConsultation(){
     " observations TEXT,"
     " diagnostic TEXT,"
     " statut INTEGER,"
-    " FOREIGN KEY (iddossiermedical) REFERENCES dossiermedicals(id) ON DELETE CASCADE"
+    " FOREIGN KEY (iddossiermedical) REFERENCES dossiersmedicals(id) ON DELETE CASCADE"
     ");";
     char* errMsg = nullptr;
     sqlite3_exec(db, sql, nullptr, nullptr, &errMsg);
@@ -581,8 +678,65 @@ void Database::createTableConsultation(){
     }
 
 }
-Consultation Database::getConsultationByIdDossier(const string& id){
+Consultation Database::getConsultationById(const string& id) {
+    sqlite3_stmt* stmt;
+    const char* sql =
+        "SELECT id, professionnel, dateConsultation, heureConsultation, motif, observations, diagnostic, statut "
+        "FROM consultations WHERE id = ?;";
 
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+    sqlite3_bind_text(stmt, 1, id.c_str(), -1, SQLITE_TRANSIENT);
+
+    Consultation c;
+
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        c.SetidConsultation(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
+        const char* prof_id_cstr = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
+        std::string prof_id = prof_id_cstr ? prof_id_cstr : "";
+        user added_by_user = getUserById(prof_id);
+
+        //c.Setprofessionnel()
+        c.SetdateConsultation(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        c.SetheureConsultation(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+        c.Setmotif(reinterpret_cast<const char*>(sqlite3_column_text(stmt,4)));
+        c.Setobservations(reinterpret_cast<const char*>(sqlite3_column_text(stmt,5)));
+        c.Setdiagnostic(reinterpret_cast<const char*>(sqlite3_column_text(stmt,6)));
+        c.Setstatut( static_cast<StatutConsultation>(sqlite3_column_int(stmt,7)) );
+    }
+
+    sqlite3_finalize(stmt);
+    return c;
+}
+vector<Consultation> Database::getAllConsultationsByIdDossier(const string& idDossier) {
+    sqlite3_stmt* stmt;
+    const char* sql =
+        "SELECT id, professionnel, dateConsultation, heureConsultation, motif, observations, diagnostic, statut "
+        "FROM consultations WHERE iddossiermedical = ?;";
+
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+    sqlite3_bind_text(stmt, 1, idDossier.c_str(), -1, SQLITE_TRANSIENT);
+
+    vector<Consultation> list;
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        Consultation c;
+        c.SetidConsultation(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
+        const char* prof_id_cstr = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 1));
+        std::string prof_id = prof_id_cstr ? prof_id_cstr : "";
+        user added_by_user = getUserById(prof_id);
+
+        //c.Setprofessionnel()
+        c.SetdateConsultation(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        c.SetheureConsultation(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+        c.Setmotif(reinterpret_cast<const char*>(sqlite3_column_text(stmt,4)));
+        c.Setobservations(reinterpret_cast<const char*>(sqlite3_column_text(stmt,5)));
+        c.Setdiagnostic(reinterpret_cast<const char*>(sqlite3_column_text(stmt,6)));
+        c.Setstatut( static_cast<StatutConsultation>(sqlite3_column_int(stmt,7)) );
+        list.push_back(c);
+    }
+
+    sqlite3_finalize(stmt);
+    return list;
 }
 int Database::getConsultationCount(){
     sqlite3_stmt* stmt;
@@ -609,7 +763,7 @@ void Database::saveConsultation(const Consultation& c){
 
     sqlite3_bind_text(stmt, 1, c.GetidConsultation().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 2, c.getIdDossierMedical().c_str(), -1, SQLITE_TRANSIENT);
-    sqlite3_bind_text(stmt, 3, c.Getprofessionnel().Getid().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 3, c.Getprofessionnel().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 4, c.GetdateConsultation().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 5, c.GetheureConsultation().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 6, c.Getmotif().c_str(), -1, SQLITE_TRANSIENT);
@@ -617,7 +771,9 @@ void Database::saveConsultation(const Consultation& c){
     sqlite3_bind_text(stmt, 8, c.Getdiagnostic().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_int(stmt, 9, (int)c.Getstatut());
 
-    sqlite3_step(stmt);
+    if (sqlite3_step(stmt) != SQLITE_DONE) {
+    std::cerr << "Erreur INSERT : " << sqlite3_errmsg(db) << std::endl;
+}
     sqlite3_finalize(stmt);
 
 }
@@ -646,7 +802,7 @@ void Database::createTableExamenMedical(){
     " resultat TEXT,"
     " realisePar TEXT,"
     " fichierJoint TEXT,"
-    " FOREIGN KEY (iddossiermedical) REFERENCES dossiermedicals(id) ON DELETE CASCADE"
+    " FOREIGN KEY (iddossiermedical) REFERENCES dossiersmedicals(id) ON DELETE CASCADE"
     ");";
     char* errMsg = nullptr;
     sqlite3_exec(db, sql, nullptr, nullptr, &errMsg);
@@ -655,9 +811,63 @@ void Database::createTableExamenMedical(){
         sqlite3_free(errMsg);
     }
 }
-Examenmedical Database::getExamenmedicalByIdDossier(const string& id){
+Examenmedical Database::getExamenById(const string& id) {
+    sqlite3_stmt* stmt;
+    const char* sql =
+        "SELECT id, typeExamen, dateExamen, resultat, realisePar, fichierJoint "
+        "FROM examens WHERE id = ?;";
 
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+    sqlite3_bind_text(stmt, 1, id.c_str(), -1, SQLITE_TRANSIENT);
+
+    Examenmedical e;
+
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        e.setIdExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
+        e.setTypeExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
+        e.setDateExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        e.setResultat(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+        const char* prof_id_cstr = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4));
+        std::string prof_id = prof_id_cstr ? prof_id_cstr : "";
+        user added_by_user = getUserById(prof_id);
+
+        //e.setRealisePa()
+        e.setFichierJoint(reinterpret_cast<const char*>(sqlite3_column_text(stmt,5)));
+    }
+
+    sqlite3_finalize(stmt);
+    return e;
 }
+vector<Examenmedical> Database::getAllExamensByIdDossier(const string& idDossier) {
+    sqlite3_stmt* stmt;
+    const char* sql =
+        "SELECT id, typeExamen, dateExamen, resultat, realisePar, fichierJoint "
+        "FROM examens WHERE iddossiermedical = ?;";
+
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+    sqlite3_bind_text(stmt, 1, idDossier.c_str(), -1, SQLITE_TRANSIENT);
+
+    vector<Examenmedical> list;
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        Examenmedical e;
+        e.setIdExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
+        e.setTypeExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
+        e.setDateExamen(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        e.setResultat(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+        const char* prof_id_cstr = reinterpret_cast<const char*>(sqlite3_column_text(stmt, 4));
+        std::string prof_id = prof_id_cstr ? prof_id_cstr : "";
+        user added_by_user = getUserById(prof_id);
+
+        //e.setRealisePa()
+        e.setFichierJoint(reinterpret_cast<const char*>(sqlite3_column_text(stmt,5)));
+        list.push_back(e);
+    }
+
+    sqlite3_finalize(stmt);
+    return list;
+}
+
 int Database::getExamenmedicalCount(){
     sqlite3_stmt* stmt;
     sqlite3_prepare_v2(db, "SELECT COUNT(*) FROM examenmedicals;", -1, &stmt, nullptr);
@@ -687,7 +897,9 @@ void Database::saveExamenmedical(const Examenmedical& e){
     sqlite3_bind_text(stmt, 6, e.getRealisePar().Getid().c_str(), -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 7, e.getFichierJoint().c_str(), -1, SQLITE_TRANSIENT);
 
-    sqlite3_step(stmt);
+    if (sqlite3_step(stmt) != SQLITE_DONE) {
+    std::cerr << "Erreur INSERT : " << sqlite3_errmsg(db) << std::endl;
+}
     sqlite3_finalize(stmt);
 
 }
@@ -712,7 +924,7 @@ void Database::createAdmin(){
 
     // Vérifier si admin existe déjà
     sqlite3_stmt* check;
-    const char* sqlCheck = "SELECT COUNT(*) FROM users WHERE username = 'admin';";
+    const char* sqlCheck = "SELECT COUNT(*) FROM users WHERE role = 'Admin';";
     sqlite3_prepare_v2(db, sqlCheck, -1, &check, nullptr);
 
     int count = 0;
@@ -754,6 +966,7 @@ void Database::createAdmin(){
     sqlite3_bind_text(stmt, 8, "0140505050", -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 9, date_buf, -1, SQLITE_TRANSIENT);
     sqlite3_bind_text(stmt, 10, date_buf, -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 11, "OUI", -1, SQLITE_TRANSIENT);
 
     int rc = sqlite3_step(stmt);
     if (rc != SQLITE_DONE) {

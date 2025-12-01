@@ -28,6 +28,8 @@ public:
     Patient(std::string id, std::string n, std::string p, int a, float t,
             double po, std::string res, std::string prof, std::string tel,
             std::string mail, std::string sit);
+    
+    friend std::ostream& operator<<(std::ostream& os, const Patient& obj);
 
     void afficherInfos() const;
     void editPatientData();
