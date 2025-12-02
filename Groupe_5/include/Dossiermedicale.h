@@ -32,7 +32,6 @@ private:
 public:
     // Constructeur
     Dossiermedical();
-    Dossiermedical(std::string num, const Patient& p);
 
     // Méthodes principales
     //void modifierInfospatient()
@@ -40,6 +39,8 @@ public:
     void ajouterPrescription(const Prescription& p);
     void ajouterExamen(const Examenmedical& e);
     Dossiermedical dossiermedicalrecover(const long& id_dossier);
+    string generer_id();
+    static int compteurdosiers;
 
     //getters and setters
     string GetIddossiermedicale() const;

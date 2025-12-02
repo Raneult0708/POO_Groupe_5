@@ -6,6 +6,7 @@
 #include "./include/Database.h"
 #include "./include/Statistiques.h"
 #include "./include/Systeme.h"
+#include "./include/Couleur.h"
 using namespace std;
 
 int main()
@@ -142,9 +143,18 @@ while (continuer_main)
                     break;
                 case 4:
                     {
-                        cout << "Fonctionnalité à implémenter : Voir un dossier médical." << endl;
+                        cout << "Quel est l'ID du dossier médical à consulter ?" << endl;
+                        string id;
+                        cin >> id;
+                        if (Database::getInstance().getDossierById(id).GetauthforAdminByMed() == true){
+                            cout << "Vous avez l'autorisation pour consulter ce dossier." << endl;
+                            systeme.afficherDossierMedical(id);
+                        }else{
+                            cout << Couleur::ROUGE << "Vous n'avez pas accès à ce dossier" << Couleur::RESET << endl;
+                        }
+                        break;
                     }
-                    break;
+                    
                 case 5:
                     {
                         Statistiques stats;
@@ -153,11 +163,6 @@ while (continuer_main)
                     }
                     break;
                 case 6:
-                    {
-                        cout << "Fonctionnalité à implémenter : Exporter les statistiques au format CSV." << endl;
-                    }
-                    break;
-                case 7:
                     {
                         continuer_admin = false;
                         cout << "\n\nDéconnexion réussie. Au revoir !\n\n" << endl;
@@ -242,16 +247,58 @@ while (continuer_main)
                         switch (choix_to_use_infirmier)
                         {
                         case 1:
-                            /* code */
-                            break;
+                            {
+                                cout << "Quel est l'ID du médecin dont le planning veut être consulté ? " << endl;
+                                string id;
+                                cin >> id;
+                                Planning planning = Database::getInstance().chargerPlanningComplet(id);
+                                planning.afficherPlanning();
+                                break;
+
+                            }
 
                         case 2:
-                            /* code */
-                            break;
+                            {
+
+                                cout << "Quel est l'ID du médecin qui effectuera la consultation ? " << endl;
+                                string id;
+                                cin >> id;
+                                cout << "Quel sera le jour de la consultation ?" << endl;
+                                systeme.afficherlesjours();
+                                string jour;
+                                cin >> jour;
+                                if (!std::all_of(jour.begin(), jour.end(), ::isdigit)) {
+                                    throw std::invalid_argument("Erreur: Veuillez entrer un chiffre (1, ... , 5), non une lettre ou un mot.\n\n");
+                                    break;
+                                }
+                                int veryjour = stoi(jour);
+                                cout << "Quel sera l'heure de la consultation ?" << endl;
+                                systeme.afficherleshoraires();
+                                string horaire;
+                                cin >> horaire;
+                                if (!std::all_of(horaire.begin(), horaire.end(), ::isdigit)) {
+                                    throw std::invalid_argument("Erreur: Veuillez entrer un chiffre (1, ... , 5), non une lettre ou un mot.\n\n");
+                                    break;
+                                }
+                                int veryhoraire = stoi(horaire);
+
+                                cout << "Quel est l'ID du dossier du patient qui veut subir une consultation ? " << endl;
+                                string iddos;
+                                cin >> iddos;
+
+                                Planning planning = Database::getInstance().chargerPlanningComplet(id);
+                                Database::getInstance().reserverCreneau(planning.getIdPlanning(), veryjour, veryhoraire, iddos, "Consultation générale");
+                                break;
+                            }
 
                         case 3:
-                            /* code */
-                            break;
+                            {
+                                Dossiermedical dosm;
+                                Database::getInstance().saveDossier(dosm);
+                                systeme.saisir_patient(dosm.GetIddossiermedicale());
+                                cout << Couleur::VERT << "Dossier crée avec succès."  << Couleur::RESET << endl;
+
+                            }
 
                         case 4:
                         {
@@ -314,15 +361,6 @@ while (continuer_main)
                             }
 
                         case 2:
-                            {
-                                cout << "S'agit il d'un ajout (1) ou une suppresion (0) ? " << endl ;
-                                int addordel;
-                                cin >> addordel;
-
-                                break;
-                            }
-
-                        case 3:
                             {
                                 bool continuer_ajout = true;
                                 while (continuer_ajout){
@@ -450,7 +488,7 @@ while (continuer_main)
                                 break;
                             }
 
-                        case 4:
+                        case 3:
                             {
 
                                 bool continuer_suppression = true;
@@ -533,7 +571,7 @@ while (continuer_main)
                                 break;
                             }
 
-                        case 5:
+                        case 4:
                             {
                                 Statistiques stats;
                                 stats.importerCSV("data.csv");
@@ -542,13 +580,13 @@ while (continuer_main)
                             /* code */
                             break;
 
-                        case 6:
+                        case 5:
                             {
                                 Planning planning = Database::getInstance().chargerPlanningComplet(h.Getid());
                                 planning.afficherPlanning();
                                 break;
                             }                            
-                        case 7:
+                        case 6:
                             {
                                 cout << "Quel est l'id du dossier médical à supprimer ? " << endl;
                                 string iddos;
@@ -557,7 +595,7 @@ while (continuer_main)
                                 Database::getInstance().deleteDossier(dos);
                                 break;
                             }
-                        case 8:
+                        case 7:
                             {
                                 continuer_medecin = false;
                                 cout << "Vous venez de vous déconnecter. Bye." << endl;

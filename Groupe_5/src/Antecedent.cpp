@@ -77,9 +77,9 @@ void Antecedent::setIdAntecedent(const string& id){
 std::ostream& operator<<(std::ostream& os, const Antecedent& obj) {
     // 1. Écrivez le format que vous souhaitez dans le flux 'os'.
     os << "Antécédent N°" << obj.getIdAntecedent() << endl ;
-    os << "Type " << obj.getType() <<  endl;
-    os << "Description : " << obj.getDescription() << endl;
-    os << "Enregistré le " << obj.getDate() << " , par " << endl;// << obj.getAjoutePar() << " ." << endl;
+    os << "  Type " << obj.getType() <<  endl;
+    os << "  Description : " << obj.getDescription() << endl;
+    os << "  Enregistré le " << obj.getDate() << " , par "  << obj.getAjoutePar() << " ." << endl;
     
     // 2. Retournez le flux pour permettre l'enchaînement.
     return os;

@@ -6,17 +6,15 @@
 #include <string>
 using namespace std;
 
-
+int Dossiermedical::compteurdosiers = Database::getInstance().getDossierCount();
 //  CONSTRUCTEUR
-Dossiermedical::Dossiermedical(){
-
-}
-Dossiermedical::Dossiermedical(string num, const Patient& p)
-    : iddossiermedicale(num), patient(p)
+Dossiermedical::Dossiermedical()
 {
-    dateCreation = std::time(nullptr);
-    dateDerniereModif = dateCreation;
-    statut = false;
+    this->iddossiermedicale = generer_id();
+    this->dateCreation = std::time(nullptr);
+    this->dateDerniereModif = dateCreation;
+    this->statut = false;
+    this->authforAdminByMed = false;
 }
 
 
@@ -153,3 +151,16 @@ Dossiermedical Dossiermedical::dossiermedicalrecover(const long& id_dossier){
     return d;
 
 }
+
+string Dossiermedical::generer_id(){
+
+    const string id_base = "DOS";
+    int id_pre = Dossiermedical::compteurdosiers + 1;
+    if (id_pre < 10){
+        return id_base + "00" + to_string(id_pre);
+    }else if (id_pre < 100 && id_pre >= 10){
+        return id_base + "0" + to_string(id_pre);
+    }else {
+        return id_base + to_string(id_pre);
+    }
+};

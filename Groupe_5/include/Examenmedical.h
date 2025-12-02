@@ -2,7 +2,6 @@
 #define EXAMENMEDICAL_H
 
 #include <string>
-#include "../include/Healthcareprof.h"
 
 #include <string>
 using namespace std;

@@ -5,7 +5,6 @@
 #include <map>
 #include <ctime>
 #include "../include/Patient.h"
-#include "../include/Healthcareprof.h"
 #include "../include/Prescription.h"
 
 using namespace std;
@@ -47,7 +46,6 @@ public:
     bool annuler();
     bool modifier(const std::map<std::string, std::string>& changements);
 
-    void ajouterPrescription(const Prescription& p);
     string generer_id();
 
     //getters and setters

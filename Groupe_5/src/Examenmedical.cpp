@@ -87,7 +87,7 @@ std::ostream& operator<<(std::ostream& os, const Examenmedical& obj) {
     os << "Examen médical  N°" << obj.getIdExamen() << endl ;
     os << "Type " << obj.getTypeExamen() <<  endl;
     os << "Résultat : " << obj.getResultat() << endl;
-    os << "Fait le " << obj.getDateExamen() << " , par " << endl;// << obj.getrealisePar() << " ." << endl;
+    os << "Fait le " << obj.getDateExamen() << " , par " << obj.getRealisePar() << " ." << endl;
     
     // 2. Retournez le flux pour permettre l'enchaînement.
     return os;

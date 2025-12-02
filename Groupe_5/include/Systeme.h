@@ -8,8 +8,6 @@
 #include "../include/admin.h"
 #include "../include/Statistiques.h"
 #include "../include/Dossiermedicale.h"
-#include "../include/Medecin.h"
-#include "../include/Infirmier.h"
 
 using namespace std;
 
@@ -43,8 +41,6 @@ class Systeme
         // Accesseurs
         vector<user*>& GetlisteUtilisateurs();
         vector<Patient*>& GetlistePatients();
-        vector<Medecin*>& GetlisteMedecins();
-        vector<Infirmier*>& GetlisteInfirmiers();
         vector<Consultation*>& GetlisteConsultations();
         vector<Dossiermedical*>& GetlisteDossiers();
         vector<Prescription*>& GetlistePrescriptions();
@@ -56,14 +52,16 @@ class Systeme
         Dossiermedical dossiermedicalrecover(const string& id_dossier);
         void afficheroptionajoutdossiermediacl();
         void afficheroptionsuppressiondossiermediacl();
+        void afficheroptionmodificationdossiermediacl();
         void afficherAsciiArt();
+        void afficherlesjours();
+        void afficherleshoraires();
+        void saisir_patient(string iddos);
     protected:
 
     private:
         vector<user*> listeUtilisateurs;
         vector<Patient*> listePatients;
-        vector<Medecin*> listeMedecins;
-        vector<Infirmier*> listeInfirmiers;
         vector<Consultation*> listeConsultations;
         vector<Dossiermedical*> listeDossiers;
         vector<Prescription*> listePrescriptions;

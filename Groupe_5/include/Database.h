@@ -7,6 +7,7 @@
 #include <vector>
 #include "../include/Dossiermedicale.h"
 #include "../include/Database.h"
+#include "../include/Planning.h"
 
 #include <string>
 using namespace std;

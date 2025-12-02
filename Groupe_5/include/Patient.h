@@ -25,14 +25,16 @@ private:
 
 public:
     Patient();
-    Patient(std::string id, std::string n, std::string p, int a, float t,
+    Patient(std::string n, std::string p, int a, float t,
             double po, std::string res, std::string prof, std::string tel,
-            std::string mail, std::string sit);
-    
+            std::string mail, std::string sit, string iddos);
+
     friend std::ostream& operator<<(std::ostream& os, const Patient& obj);
 
     void afficherInfos() const;
     void editPatientData();
+    string generer_id();
+    static int compteurpatient;
 
 
 

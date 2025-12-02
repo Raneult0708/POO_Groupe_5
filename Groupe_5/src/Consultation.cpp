@@ -139,22 +139,16 @@ bool Consultation::modifier(const map<string, string>& changements)
     return true;
 }
 
-/*// ============ AJOUT PRESCRIPTION ============
-void Consultation::ajouterPrescription(const Prescription& p)
-{
-    prescriptions.push_back(p);
-}*/
-
 
 std::ostream& operator<<(std::ostream& os, const Consultation& obj) {
     // 1. Écrivez le format que vous souhaitez dans le flux 'os'.
     os << "Consultation N°" << obj.GetidConsultation() << " ," ;
     os << "Faite le " << obj.GetdateConsultation() << " à " << obj.GetheureConsultation() << " " << endl;
     //os << "(Medecin: " << obj.Getprofessionnel() << ")" << std::endl;
-    os << "  Motif: " << obj.Getmotif() << endl; 
-    os << "  Observations: " << obj.Getobservations() << endl; 
-    os << "  Diagnostic: " << obj.Getdiagnostic() << endl; 
-    
+    os << "  Motif: " << obj.Getmotif() << endl;
+    os << "  Observations: " << obj.Getobservations() << endl;
+    os << "  Diagnostic: " << obj.Getdiagnostic() << endl;
+
     // 2. Retournez le flux pour permettre l'enchaînement.
     return os;
 }

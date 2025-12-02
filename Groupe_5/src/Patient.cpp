@@ -1,31 +1,33 @@
 #include <iostream>
 #include "../include/Patient.h"
+#include "../include/Database.h"
 
 
 #include <string>
 using namespace std;
 
+int Patient::compteurpatient = Database::getInstance().getPatientCount();
 
 Patient::Patient(){
 
 }
 
-Patient::Patient(string id, string n, string p, int a, float t,
+Patient::Patient(string n, string p, int a, float t,
                  double po, string res, string prof, string tel,
-                 string mail, string sit)
+                 string mail, string sit, string iddos)
 {
-    idPatient = id;
-    nom = n;
-    prenom = p;
-    age = a;
-    taille = t;
-    poids = po;
-    residence = res;
-    profession = prof;
-    telephone = tel;
-    courriel = mail;
-    situationMatrimoniale = sit;
-    edit = false;
+    this->idPatient = generer_id();
+    this->IdDossierMedical = iddos;
+    this->nom = n;
+    this->prenom = p;
+    this->age = a;
+    this->taille = t;
+    this->poids = po;
+    this->residence = res;
+    this->profession = prof;
+    this->telephone = tel;
+    this->courriel = mail;
+    this->situationMatrimoniale = sit;
 }
 
 //getters and setters
@@ -181,3 +183,16 @@ std::ostream& operator<<(std::ostream& os, const Patient& obj) {
     // 2. Retournez le flux pour permettre l'enchaînement.
     return os;
 }
+
+string Patient::generer_id(){
+
+    const string id_base = "PAT";
+    int id_pre = Patient::compteurpatient + 1;
+    if (id_pre < 10){
+        return id_base + "00" + to_string(id_pre);
+    }else if (id_pre < 100 && id_pre >= 10){
+        return id_base + "0" + to_string(id_pre);
+    }else {
+        return id_base + to_string(id_pre);
+    }
+};

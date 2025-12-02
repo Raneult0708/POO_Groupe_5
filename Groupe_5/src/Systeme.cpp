@@ -3,6 +3,7 @@
 #include "../include/user.h"
 #include "../include/Database.h"
 #include "../include/Couleur.h"
+#include <limits> //pour std::numeric_limits
 
 #include <string>
 using namespace std;
@@ -18,110 +19,12 @@ Systeme::~Systeme()
 }
 
 
-// Retourner un pointeur vers l'utilisateurs authentifier ou nullptr
-/*
-user* systeme::auhentifierUtilisateur(const string& u, const string& mdp)
-{
-    for (auto* usr : listeUtilisateurs)
-    {
-        if (usr != nullptr && usr->authentifier(u, mdp))
-        {
-            return usr;
-        }
-    }
-    return nullptr;
-}
-
- Gerer statistique
-statistiques systeme::genererStatistiques()
-{
-    stats.SetnombreUtilisateurs(static_cast<int>(listeUtilisateurs.size()));
-    stats.SetnombrePatients(static_cast<int>(listePatients.size()));
-    stats.SetnombreMedecin(static_cast<int>(listeMedecins.size()));
-    stats.SetnombreInfirmier(static_cast<int>(listeInfirmiers.size()));
-    stats.SetDossiermedicaux(static_cast<int>(listeDossiers.size()));
-    stats.SetnombreConsultations(static_cast<int>(listeConsultations.size()));
-
-    return stats;
-
-}
-*/
-
-// sauvegarde et chargement
-/*
-bool systeme::sauvegarderDonnees(const string& chemin)
-{
-    (void)chemin;
-    return false;
-}
-
-bool systeme::chargerDonnees(const string& chemin)
-{
-    (void)chemin;
-    return false;
-}
-
-// Rechercher patient
-vector<Patient*> systeme::rechercherPatient(const string& nom)
-{
-    vector<Patient*> resultats;
-    // modification à faire si la classe Patient est complètement implimenté
-    return resultats;
-}
-
-// Import CSV
-bool systeme::importerCSV(const string& chemin)
-{
-    (void)chemin;
-    return false;
-}
-
-//Accesseurs
-vector<user*>& systeme::GetlisteUtilisateurs()
-{
-    return listeUtilisateurs;
-}
-
-vector<Patient*>& systeme::GetlistePatients()
-{
-    return listePatients;
-}
-
-vector<Medecin*>& systeme::GetlisteMedecins()
-{
-    return listeMedecins;
-}
-
-vector<Infirmier*>& systeme::GetlisteInfirmiers()
-{
-    return listeInfirmiers;
-}
-
-vector<Consultation*>& systeme::GetlisteConsultations()
-{
-    return listeConsultations;
-}
-vector<DossierMedical*>& systeme::GetlisteDossiers()
-{
-    return listeDossiers;
-}
-
-vector<Prescription*>& systeme::GetlistePrescriptions()
-{
-    return listePrescriptions;
-}
-*/
 
 void Systeme::afficherMainMenu(){
     cout << "================================================================" << endl;
     cout << "******** Bienvenue dans le système de gestion médicales ********" << endl;
     cout << "================================================================" << endl;
-    cout << "1. Connectez-vous en tant qu'administrateur avec les identifiants suivants :" << endl;
-    if (user::compteurUtilisateurs == 0){
-        cout << "   - Nom d'utilisateur : " << "MediAdmin" << endl;
-        cout << "   - Mot de passe : " << "admin123" << endl;
-
-    }
+    cout << "1. Connectez-vous en tant qu'administrateur" << endl; //fait
 
     cout << "2. Connectez-vous en tant que professinnel de santé avec les identifiants qui vous ont été fournis lors de la création de votre compte.\n" << endl; //fait
     cout << "3. Quitter le système." << endl; //fait
@@ -134,10 +37,9 @@ void Systeme::afficherAdminMenu(){
                 cout << "1. Créer le compte d'un nouveau professionnel de santé.\n" << endl; //fait
                 cout << "2. Supprimer le compte d'un professionnel de santé.\n" << endl; //fait
                 cout << "3. Modifier le rôle d'un professionnel de santé.\n" << endl; //fait
-                cout << "4. Voir un dossier médical (avec autorisations du médecin traitant).\n" << endl;
+                cout << "4. Voir un dossier médical (avec autorisations du médecin traitant).\n" << endl; //fait
                 cout << "5. Voir les statistiques sur l'utilisation du système.\n" << endl; //fait
-                cout << "6. Archiver un dossier médical\n" << endl;
-                cout << "7. Se déconnecter." << endl; //fait
+                cout << "6. Se déconnecter." << endl; //fait
                 cout << "================================================================\n\n" << endl;
 
 }
@@ -148,21 +50,20 @@ void Systeme::afficherAdminMenu(){
 void Systeme::afficherMedecinMenu(){
     cout << "==============================MENU MEDECIN==========================" << endl;
     cout << "1. Voir un dossier médical." << endl; //fait
-    cout << "2. Modifier un dossier médical." << endl;
-    cout << "3. Faire des ajouts dans un dossier médical." << endl; //fait
-    cout << "4. Faire des suppressions dans un dossier médical." << endl; //fait
-    cout << "5. Voir les statistiques du système." << endl; //fait
-    cout << "6. Voir son planning." << endl; //fait
-    cout << "7. Supprimer un dossier médical." << endl; //fait
-    cout << "8. Se déconnecter." << endl; //fait
+    cout << "2. Faire des ajouts dans un dossier médical." << endl; //fait
+    cout << "3. Faire des suppressions dans un dossier médical." << endl; //fait
+    cout << "4. Voir les statistiques du système." << endl; //fait
+    cout << "5. Voir son planning." << endl; //fait
+    cout << "6. Supprimer un dossier médical." << endl; //fait
+    cout << "7. Se déconnecter." << endl; //fait
     cout << "================================================================\n\n" << endl;
 }
 
 void Systeme::afficherInfirmierMenu(){
     cout << "==============================MENU INFIRMIER==========================" << endl;
-    cout << "1. Voir les disponibilités d'un médecin.\n" << endl;
-    cout << "2. Programmer un dossier médical.\n" << endl;
-    cout << "3. Créer un dossier médical.\n" << endl;
+    cout << "1. Voir les disponibilités d'un médecin.\n" << endl; //fait
+    cout << "2. Programmer une consultation.\n" << endl; //fait
+    cout << "3. Créer un dossier médical.\n" << endl; //fait
     cout << "4. Voir les statistiques du système.\n" << endl; //fait
     cout << "5. Se déconnecter." << endl; //fait
     cout << "================================================================\n\n" << endl;
@@ -242,6 +143,17 @@ void Systeme::afficheroptionsuppressiondossiermediacl(){
 
 }
 
+void Systeme::afficheroptionmodificationdossiermediacl(){
+    cout << "===========================OPTIONS DE SUPPRESSION======================" << endl;
+    cout << "1. Modification d'un antécédent.\n" << endl;
+    cout << "2. Modification d'une consultation.\n" << endl;
+    cout << "3. Modification d'un examen médical.\n" << endl;
+    cout << "4. Modification d'une prescription.\n" << endl;
+    cout << "5. Retour." << endl;
+    cout << "================================================================\n\n" << endl;
+
+}
+
 
 void Systeme::afficherAsciiArt() {
     std::cout << Couleur::CYAN_CLAIR << "\n";
@@ -255,4 +167,82 @@ void Systeme::afficherAsciiArt() {
     std::cout << Couleur::OR << "\n        Système de Gestion Médicale - Version 1.0\n" << Couleur::RESET;
     std::cout << Couleur::ARGENT << "        ========================================\n\n" << Couleur::RESET;
 
+}
+
+void Systeme::afficherleshoraires(){
+
+        const std::string horaires[][2] = {
+            {"08h00", "08h30"}, {"08h30", "09h00"}, {"09h00", "09h30"}, {"09h30", "10h00"},
+            {"10h00", "10h30"}, {"10h30", "11h00"}, {"11h00", "11h30"}, {"11h30", "12h00"},
+            {"14h00", "14h30"}, {"14h30", "15h00"}, {"15h00", "15h30"}, {"15h30", "16h00"},
+            {"16h00", "16h30"}, {"16h30", "17h00"}, {"17h00", "17h30"}, {"17h30", "18h00"}
+        };
+    for(int i = 0; i < 16; i++){
+
+        cout << Couleur::FOND_JAUNE << "---- " << i + 1 << ".  De " << horaires[i][0] << " à " << horaires[i][1] << "." << Couleur::RESET << endl;
+    }
+}
+
+void Systeme::afficherlesjours(){
+    const string jours[5] = {"Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi"};
+    for (int i = 0; i < 5; i++){
+
+        cout << Couleur::FOND_JAUNE << "---- " << i + 1 << ". " << jours[i] << "." << Couleur::RESET << endl;
+    }
+}
+
+void Systeme::saisir_patient(string iddos) {
+    std::string nom, prenom, residence, profession, telephone, courriel, situationMatrimoniale, idDossier;
+    int age;
+    float taille;
+    double poids;
+
+    std::cout << "------------------------------------------" << std::endl;
+    std::cout << "Formulaire pour receuillir les infos usuelles d'un Nouveau Patient" << std::endl;
+    std::cout << "------------------------------------------" << std::endl;
+
+    std::cout << "1. Nom du patient : ";
+    std::getline(std::cin >> std::ws, nom); 
+
+    std::cout << "2. Prénom du patient : ";
+    std::getline(std::cin >> std::ws, prenom);
+
+    std::cout << "3. Résidence  : ";
+    std::getline(std::cin >> std::ws, residence);
+
+    std::cout << "4. Profession  : ";
+    std::getline(std::cin >> std::ws, profession);
+
+    std::cout << "5. Téléphone : ";
+    std::getline(std::cin >> std::ws, telephone);
+
+    std::cout << "6. Courriel : ";
+    std::getline(std::cin >> std::ws, courriel);
+
+    std::cout << "7. Situation Matrimoniale  : ";
+    std::getline(std::cin >> std::ws, situationMatrimoniale);
+
+    std::cout << "9. Âge : ";
+    while (!(std::cin >> age) || age < 0) {
+        std::cout << "Valeur invalide. Veuillez entrer un nombre entier positif pour l'âge : ";
+        std::cin.clear(); // Réinitialise l'état d'erreur de cin
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // Ignore l'ancienne entrée
+    }
+
+    std::cout << "10. Taille (en mètres, ex: 1.75) : ";
+    while (!(std::cin >> taille) || taille <= 0.0) {
+        std::cout << "Valeur invalide. Veuillez entrer un nombre positif pour la taille : ";
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+
+    std::cout << "11. Poids (en kg, ex: 75.5) : ";
+    while (!(std::cin >> poids) || poids <= 0.0) {
+        std::cout << "Valeur invalide. Veuillez entrer un nombre positif pour le poids : ";
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+
+    Patient nouveauPatient(nom, prenom, age, taille, poids, residence, profession, telephone, courriel, situationMatrimoniale, idDossier);
+    Database::getInstance().savePatient(nouveauPatient);
 }
