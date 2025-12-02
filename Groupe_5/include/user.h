@@ -50,6 +50,8 @@ class user
 
 
         static int compteurUtilisateurs;
+        static int compteurUtilisateursMedecin;
+        static int compteurUtilisateursInfirmier;
     protected:
 
     private:

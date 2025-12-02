@@ -14,6 +14,8 @@
 using namespace std;
 
 int user::compteurUtilisateurs = Database::getInstance().getUserCount();
+int user::compteurUtilisateursMedecin = Database::getInstance().getUserMedecinCount();
+int user::compteurUtilisateursInfirmier = Database::getInstance().getUserInfirmierCount();
 
 // CONSTRUCTOR
 user::user(){

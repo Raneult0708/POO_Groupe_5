@@ -18,7 +18,6 @@ int main()
 bool continuer_main = true;
 while (continuer_main)
 {
-    //Database::getInstance().saveUser(admin1);
     admin admin1("Pierre", "Dossou", "admin", "admin@bj.com", "0140050505");
     systeme.afficherMainMenu();
     string choix;

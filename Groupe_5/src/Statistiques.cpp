@@ -1,4 +1,8 @@
 #include "../include/Statistiques.h"
+#include "../include/Consultation.h"
+#include "../include/Dossiermedicale.h"
+#include "../include/user.h"
+#include "../include/Patient.h"
 #include <sstream>
 #include <fstream>
 #include <iostream>
@@ -9,26 +13,17 @@
 using namespace std;
 
 // Constructeur par d�faut
-Statistiques::Statistiques() :
-    nombreUtilisateurs(0),
-    nombrePatients(0),
-    nombreMedecins(0),
-    nombreInfirmiers(0),
-    nombreDossiermedicaux(0),
-    nombreConsultations(0)
+Statistiques::Statistiques()
 {
+    this->nombreConsultations = Consultation::compteurscons;
+    this->nombreDossiermedicaux = Dossiermedical::compteurdosiers;
+    this->nombreInfirmiers = user::compteurUtilisateursInfirmier;
+    this->nombreMedecins = user::compteurUtilisateursMedecin;
+    this->nombrePatients = Patient::compteurpatient;
+    this->nombreUtilisateurs = user::compteurUtilisateurs;
 }
 
-// Constructeur parametre
-Statistiques::Statistiques(int Utilisateurs, int Patients, int Medecins, int Infirmiers, int Dossiermedicaux, int Consultations) :
-    nombreUtilisateurs(Utilisateurs),
-    nombrePatients(Patients),
-    nombreMedecins(Medecins),
-    nombreInfirmiers(Infirmiers),
-    nombreDossiermedicaux(Dossiermedicaux),
-    nombreConsultations(Consultations)
-{
-}
+
 
 // Constructeur de copie
 Statistiques::Statistiques(Statistiques const& other) :
@@ -102,9 +97,9 @@ std::string Statistiques::afficher() const {
     ss << "=== STATISTIQUES DU SYSTEME ===" << std::endl
        << "Nombre d'utilisateurs: " << nombreUtilisateurs << std::endl
        << "Nombre de patients: " << nombrePatients << std::endl
-       << "Nombre de m�decins: " << nombreMedecins << std::endl
+       << "Nombre de médecins: " << nombreMedecins << std::endl
        << "Nombre d'infirmiers: " << nombreInfirmiers << std::endl
-       << "Nombre de dossiers m�dicaux: " << nombreDossiermedicaux << std::endl
+       << "Nombre de dossiers médicaux: " << nombreDossiermedicaux << std::endl
        << "Nombre de consultations: " << nombreConsultations << std::endl
        << "=================================";
     return ss.str();
@@ -150,7 +145,7 @@ void Statistiques::importerCSV(const std::string& filename) {
             }
             std::cout << std::endl;
         }*/
-        for(int i = 0; i < donnees.size(); i++) {
+        for(int i = 0; i < (int)donnees.size(); i++) {
             if(donnees[i][0] == "nombreUtilisateurs") {
                 nombreUtilisateurs = std::stoi(donnees[i][1]);
             } else if(donnees[i][0] == "nombrePatients") {

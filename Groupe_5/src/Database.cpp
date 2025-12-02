@@ -202,6 +202,41 @@ int Database::getUserCount() {
 }
 
 
+int Database::getUserMedecinCount() {
+    sqlite3_stmt* stmt;
+    const char* sql =
+    "SELECT COUNT(*) FROM users"
+    "WHERE role = 'medecin';";
+
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+
+    int count = 0;
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        count = sqlite3_column_int(stmt, 0);
+    }
+
+    sqlite3_finalize(stmt);
+    return count;
+}
+
+int Database::getUserInfirmierCount() {
+    sqlite3_stmt* stmt;
+    const char* sql =
+    "SELECT COUNT(*) FROM users"
+    "WHERE role = 'infirmier';";
+
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+
+    int count = 0;
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        count = sqlite3_column_int(stmt, 0);
+    }
+
+    sqlite3_finalize(stmt);
+    return count;
+}
+
+
 //toutes les requêtes vers la bdd concernant les dossiers médicaux
 //================================================================
 void Database::createTableDossierMedical(){

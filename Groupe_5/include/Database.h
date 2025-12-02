@@ -38,6 +38,8 @@ class Database
         user modifierUserpassword(const user& u);
         int getUserCount();
         std::vector<user> getAllUsers();
+        int getUserMedecinCount();
+        int getUserInfirmierCount();
 
         //concernant les dossiers médicaux
         Dossiermedical getDossierById(const string& id);
