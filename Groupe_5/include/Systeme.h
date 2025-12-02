@@ -56,6 +56,7 @@ class Systeme
         Dossiermedical dossiermedicalrecover(const string& id_dossier);
         void afficheroptionajoutdossiermediacl();
         void afficheroptionsuppressiondossiermediacl();
+        void afficherAsciiArt();
     protected:
 
     private:

@@ -18,15 +18,12 @@ class Planning
         void Setproprietaire(string val);
         vector<creneau> GetcreneauxDisponibles();
         void SetcreneauxDisponibles(vector<creneau> val);
-        //vector<Consultation>  GetrendezVous();
-        //void SetrendezVous(vector<Consultation>  val);
 
     protected:
 
     private:
         string proprietaire;
-        vector<creneau> creneauxDisponibles;
-        //vector<Consultation> rendezVous;
+        vector<vector<creneau>> creneaux;
 };
 
 #endif // PLANNING_H

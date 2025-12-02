@@ -25,9 +25,9 @@ class creneau
     protected:
 
     private:
-        string date;
-        string heure_debut;
-        string heure_fin;
+        string iddossierpatient;
+        int position_x;
+        int position_y;
         bool statut;
 };
 

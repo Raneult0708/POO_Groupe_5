@@ -11,13 +11,14 @@ using namespace std;
 int main()
 {
 
+    Systeme systeme;
+    systeme.afficherAsciiArt();
 
 bool continuer_main = true;
 while (continuer_main)
 {
     //Database::getInstance().saveUser(admin1);
     admin admin1("Pierre", "Dossou", "admin", "admin@bj.com", "0140050505");
-    Systeme systeme;
     systeme.afficherMainMenu();
     string choix;
     int choix_to_use = 0;
@@ -417,15 +418,21 @@ while (continuer_main)
                                         cout << "Quel est l'id du dossier médical concerné ?" << endl ;
                                         string iddos;
                                         cin >> iddos;
-                                        cout << "Type de l'examen : " << endl;
-                                        string type;
-                                        cin >> type;
-                                        cout << "Résultat de l'examen : " << endl;
-                                        string resultat;
-                                        cin >> resultat;
-                                        string idpro = h.Getid();
-                                        Examenmedical exam(type, resultat, idpro, iddos);
-                                        Database::getInstance().saveExamenmedical(exam);
+                                        cout << "De quel médicament s'agit il ? : " << endl;
+                                        string meds;
+                                        cin >> meds;
+                                        cout << "Quelle est la posologie : " << endl;
+                                        string poso;
+                                        cin >> poso;
+                                        cout << "Donnez la date de début sous forme (2025-11-25) : " << endl;
+                                        string datedebut;
+                                        cin >> datedebut;
+                                        cout << "Donnez la date de fin sous forme (2025-11-25) : " << endl;
+                                        string datefin;
+                                        cin >> datefin;
+                                        string iddoc = h.Getid();
+                                        Prescription pres(iddos, meds, poso, datedebut, datefin, iddoc);
+                                        Database::getInstance().savePrescription(pres);
 
                                         break;
                                     }
@@ -445,9 +452,83 @@ while (continuer_main)
 
                         case 4:
                             {
-                                cout << "S'agit il d'un ajout (1) ou une suppresion (0) ? " << endl ;
-                                int addordel;
-                                cin >> addordel;
+
+                                bool continuer_suppression = true;
+                                while (continuer_suppression){
+                                systeme.afficheroptionsuppressiondossiermediacl();
+                                string suppression_choix;
+                                int choix_to_use_suppression = 0;
+                                try
+                                {
+                                    cout << "Quel est vôtre choix ?" << endl;
+                                    if (!(std::cin >> suppression_choix)) {
+                                        throw std::runtime_error("Erreur de lecture de l'entrée.\n\n");
+                                    }
+                                    if (!std::all_of(suppression_choix.begin(), suppression_choix.end(), ::isdigit)) {
+                                        throw std::invalid_argument("Erreur: Veuillez entrer un chiffre (1, ... , 5), non une lettre ou un mot.\n\n");
+                                    }
+                                    choix_to_use_suppression = stoi(suppression_choix);
+                                    if (choix_to_use_suppression < 1 || choix_to_use_suppression > 5) {
+                                        throw invalid_argument("Choix invalide. Veuillez sélectionner un chiffre entre 1 et 5.\n\n");
+                                    }
+                                    
+                                }
+                                catch(const std::exception& e)
+                                {
+                                    std::cerr << e.what() << '\n';
+                                    std::cin.clear(); // Réinitialise l'état d'erreur (failbit) de cin
+                                    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n'); // Vide le buffer jusqu'à la fin de la ligne
+                                    continue;
+                                }
+                                switch (choix_to_use_suppression)
+                                {
+                                case 1:
+                                    {
+                                        cout << "Quel est l'id de l'antécédent à supprimer ?" << endl ;
+                                        string idant;
+                                        cin >> idant;
+                                        Antecedent ant = Database::getInstance().getAntecedentById(idant);
+                                        Database::getInstance().deleteAntecedent(ant);
+                                        break;
+                                    }
+                                case 2:
+                                    {
+                                        cout << "Quel est l'id de la consultation à supprimer ?" << endl ;
+                                        string idcons;
+                                        cin >> idcons;
+                                        Consultation cons = Database::getInstance().getConsultationById(idcons);
+                                        Database::getInstance().deleteConsultation(cons);
+                                        break;
+                                    }
+                                case 3:
+                                    {
+                                        cout << "Quel est l'id de l'examen médical à supprimer ?" << endl ;
+                                        string idexm;
+                                        cin >> idexm;
+                                        Examenmedical exm = Database::getInstance().getExamenById(idexm);
+                                        Database::getInstance().deleteExamenmedical(exm);
+                                        break;
+                                    }
+                                case 4:
+                                    {
+                                        cout << "Quel est l'id de la prescription à supprimer ?" << endl ;
+                                        string idpres;
+                                        cin >> idpres;
+                                        Prescription pres = Database::getInstance().getPrescriptionById(idpres);
+                                        Database::getInstance().deletePrescription(pres);
+                                        break;
+                                    }
+                                case 5:
+                                    {
+                                        continuer_suppression = false;
+                                        break;
+                                    }
+                                
+                                default:
+                                    break;
+                                }
+                                
+                                }
                                 
                                 break;
                             }
@@ -468,7 +549,15 @@ while (continuer_main)
                         case 7:
                             break;
                         case 8:
-                            break;
+                            {
+                                cout << "Quel est l'id du dossier médical à supprimer ? " << endl;
+                                string iddos;
+                                cin >> iddos;
+                                Dossiermedical dos = Database::getInstance().getDossierById(iddos);
+                                Database::getInstance().deleteDossier(dos);
+                                break;
+                            }
+                            
 
                         case 9:
                             {

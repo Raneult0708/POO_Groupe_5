@@ -2,6 +2,7 @@
 #include "../include/Statistiques.h"
 #include "../include/user.h"
 #include "../include/Database.h"
+#include "../include/Couleur.h"
 
 #include <string>
 using namespace std;
@@ -146,15 +147,15 @@ void Systeme::afficherAdminMenu(){
 
 void Systeme::afficherMedecinMenu(){
     cout << "==============================MENU MEDECIN==========================" << endl;
-    cout << "1. Voir un dossier médical." << endl;
+    cout << "1. Voir un dossier médical." << endl; //fait
     cout << "2. Modifier un dossier médical." << endl;
-    cout << "3. Faire des ajouts dans un dossier médical." << endl;
-    cout << "4. Faire des suppressions dans un dossier médical." << endl;
-    cout << "5. Voir les statistiques du système." << endl;
+    cout << "3. Faire des ajouts dans un dossier médical." << endl; //fait
+    cout << "4. Faire des suppressions dans un dossier médical." << endl; //fait
+    cout << "5. Voir les statistiques du système." << endl; //fait
     cout << "6. Voir son planning." << endl;
     cout << "7. Voir les consultations qui lui sont programmer." << endl;
-    cout << "8. Supprimer un dossier médical." << endl;
-    cout << "9. Se déconnecter." << endl;
+    cout << "8. Supprimer un dossier médical." << endl; //fait
+    cout << "9. Se déconnecter." << endl; //fait
     cout << "================================================================\n\n" << endl;
 }
 
@@ -194,28 +195,28 @@ void Systeme::afficherDossierMedical(const string& id_dossier){
     // dos.GetConsulations() retourne le std::vector<Consultation>
     for (const auto& consultation : dos.GetConsulations()) {
     // L'opérateur que vous venez de créer est utilisé ici :
-        cout << "-" << consultation << endl; 
+        cout << "-" << consultation << endl;
     }
     cout << "------------------------------------" << endl;
     cout << "---- Historique des Antécédents ----" << endl;
 
     for (const auto& antecedent : dos.GetAntecedents()) {
-        cout << "-" << antecedent << endl; 
+        cout << "-" << antecedent << endl;
     }
     cout << "------------------------------------" << endl;
     cout << "-- Historique des Examens médicaux --" << endl;
 
     for (const auto& examenmedical : dos.GetExamens()) {
-        cout << "-" << examenmedical << endl; 
+        cout << "-" << examenmedical << endl;
     }
     cout << "------------------------------------" << endl;
     cout << "--- Historique des Prescriptions ---" << endl;
 
     for (const auto& prescription : dos.GetPrescriptions()) {
-        cout << "-" << prescription << endl; 
+        cout << "-" << prescription << endl;
     }
     cout << "------------------------------------" << endl;
-    
+
 
 
 }
@@ -239,5 +240,20 @@ void Systeme::afficheroptionsuppressiondossiermediacl(){
     cout << "4. Suppresion d'une prescription.\n" << endl;
     cout << "5. Retour." << endl;
     cout << "================================================================\n\n" << endl;
+
+}
+
+
+void Systeme::afficherAsciiArt() {
+    std::cout << Couleur::CYAN_CLAIR << "\n";
+    std::cout << "  ███╗   ███╗███████╗██████╗ ██╗██████╗  █████╗ ███████╗███████╗\n";
+    std::cout << "  ████╗ ████║██╔════╝██╔══██╗██║██╔══██╗██╔══██╗██╔════╝██╔════╝\n";
+    std::cout << "  ██╔████╔██║█████╗  ██║  ██║██║██████╔╝███████║███████╗███████╗\n";
+    std::cout << "  ██║╚██╔╝██║██╔══╝  ██║  ██║██║██╔═══╝ ██╔══██║╚════██║╚════██║\n";
+    std::cout << "  ██║ ╚═╝ ██║███████╗██████╔╝██║██║     ██║  ██║███████║███████║\n";
+    std::cout << "  ╚═╝     ╚═╝╚══════╝╚═════╝ ╚═╝╚═╝     ╚═╝  ╚═╝╚══════╝╚══════╝\n";
+    std::cout << Couleur::RESET;
+    std::cout << Couleur::OR << "\n        Système de Gestion Médicale - Version 1.0\n" << Couleur::RESET;
+    std::cout << Couleur::ARGENT << "        ========================================\n\n" << Couleur::RESET;
 
 }
