@@ -286,3 +286,21 @@
 
 
 ![alt text](4d0cbe08-5f2a-45c2-b38b-6b21035a2245.jpeg)
+
+les jours possibless sont lundi, mardi, mercredi, jeudi, vendredi et les heures :
+- 08h00 à 08h30
+- 08h30 à 09h00
+- 09h00 à 09h30
+- 09h30 à 10h00
+- 10h00 à 10h30
+- 10h30 à 11h00
+- 11h00 à 11h30
+- 11h30 à 12h00
+- 14h00 à 14h30
+- 14h30 à 15h00
+- 15h00 à 15h30
+- 15h30 à 16h00
+- 16h00 à 16h30
+- 16h30 à 17h00
+- 17h00 à 17h30
+- 17h30 à 18h00

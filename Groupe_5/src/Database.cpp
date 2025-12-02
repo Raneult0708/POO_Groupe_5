@@ -2,7 +2,9 @@
 #include "../include/user.h"
 #include <iostream>
 #include "../include/sha256.h"
+#include "../include/creneau.h"
 #include <ctime>
+#include "../include/Couleur.h"
 
 Database::Database(const std::string& dbFile) {
     if (sqlite3_open(dbFile.c_str(), &db)) {
@@ -962,6 +964,267 @@ void Database::createAdmin(){
     }
 
     sqlite3_finalize(stmt);
+
+}
+
+
+
+//concernant les planning
+void Database::createTablePlanning(){
+    const char* sql =
+    "CREATE TABLE IF NOT EXISTS Planning ("
+    " id TEXT PRIMARY KEY,"
+    " id_medecin TEXT,"
+    " date_creation TEXT,"
+    " actif BOOLEAN DEFAULT 1,"
+    " FOREIGN KEY (id_medecin) REFERENCES users(id), ON DELETE CASCADE,"
+    " UNIQUE(id_medecin)  -- Un seul planning actif par médecin"
+    ");";
+    char* errMsg = nullptr;
+    sqlite3_exec(db, sql, nullptr, nullptr, &errMsg);
+    if(errMsg) {
+        std::cerr << "Erreur lors de la création de la table Planning: " << errMsg << std::endl;
+        sqlite3_free(errMsg);
+    }
+
+}
+void Database::savePlanning(const Planning& plan){
+    sqlite3_stmt* stmt;
+    const char* sql =
+        "INSERT INTO Planning "
+        "(id, id_medecin, date_creation, actif) "
+        "VALUES (?, ?, ?, ?);";
+
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+
+    sqlite3_bind_text(stmt, 1, plan.getIdPlanning().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 2, plan.getIdProprietaire().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 3, plan.getDateCreation().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 4, plan.getActif());
+
+    if (sqlite3_step(stmt) != SQLITE_DONE) {
+    std::cerr << "Erreur INSERT : " << sqlite3_errmsg(db) << std::endl;
+}
+    sqlite3_finalize(stmt);
+
+}
+Planning Database::getPlanningByIdMedecin(const string& idMedecin){
+    sqlite3_stmt* stmt;
+    const char* sql =
+        "SELECT id, id_medecin, date_creation, actif "
+        "FROM Planning WHERE id_medecin = ?;";
+
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+    sqlite3_bind_text(stmt, 1, idMedecin.c_str(), -1, SQLITE_TRANSIENT);
+
+    Planning p;
+
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        p.setIdPlanning(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
+        p.setIdProprietaire(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
+        p.setDateCreation(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        p.setActif(reinterpret_cast<const char*>(sqlite3_column_text(stmt,3)));
+    }
+
+    sqlite3_finalize(stmt);
+    return p;
+
+}
+int Database::getPlanningCount(){
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(db, "SELECT COUNT(*) FROM Planning;", -1, &stmt, nullptr);
+
+    int count = 0;
+    if (sqlite3_step(stmt) == SQLITE_ROW)
+        count = sqlite3_column_int(stmt, 0);
+
+    sqlite3_finalize(stmt);
+    return count;
+
+}
+void Database::creerPlanningComplet(const Planning& plan) {
+    // 1. Sauvegarder le planning
+    savePlanning(plan);
+    
+    // 2. Créer les 80 créneaux vides
+    for (int jour = 0; jour < 5; jour++) {
+        for (int heure = 0; heure < 16; heure++) {
+            creneau c;
+            c.setIdPlanning(plan.getIdPlanning());
+            c.setJour(jour);
+            c.setHeureIndex(heure);
+            c.genererHoraire();
+            c.create_date();
+            
+            saveCreneau(c);
+        }
+    }
+}
+
+Planning Database::chargerPlanningComplet(const string& idMedecin) {
+    // 1. Récupérer le planning
+    Planning plan = getPlanningByIdMedecin(idMedecin);
+    
+    if (plan.getIdPlanning().empty()) {
+        cerr << Couleur::ROUGE << "Aucun planning trouvé pour ce médecin" << Couleur::RESET << endl;
+        return plan;
+    }
+    
+    // 2. Récupérer TOUS les créneaux
+    vector<creneau> creneaux = getAllCreneauxByIdPlanning(plan.getIdPlanning());
+    
+    // 3. Remplir la grille
+    plan.initialiserGrille();
+    
+    for (const creneau& c : creneaux) {
+        int jour = c.getJour();
+        int heure = c.getHeureIndex();
+        
+        if (jour >= 0 && jour < 5 && heure >= 0 && heure < 16) {
+            plan.getCreneau(jour, heure) = c;
+        }
+    }
+    
+    return plan;
+}
+bool Database::reserverCreneau(const string& idPlanning, int jour, int heureIndex, 
+                               const string& idDossierPatient, const string& motif) {
+    sqlite3_stmt* stmt;
+    const char* sql = 
+        "UPDATE Creneau "
+        "SET iddossierpatient = ?, motif = ?, date_reservation = datetime('now') "
+        "WHERE id_planning = ? AND jour = ? AND heure_index = ? "
+        "AND iddossierpatient IS NULL;";  // Vérifier que c'est libre
+    
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+    sqlite3_bind_text(stmt, 1, idDossierPatient.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 2, motif.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 3, idPlanning.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 4, jour);
+    sqlite3_bind_int(stmt, 5, heureIndex);
+    
+    int result = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    
+    return (result == SQLITE_DONE && sqlite3_changes(db) > 0);
+}
+bool Database::libererCreneau(const string& idPlanning, int jour, int heureIndex) {
+    sqlite3_stmt* stmt;
+    const char* sql = 
+        "UPDATE Creneau "
+        "SET iddossierpatient = NULL, motif = NULL, date_reservation = NULL "
+        "WHERE id_planning = ? AND jour = ? AND heure_index = ?;";
+    
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+    sqlite3_bind_text(stmt, 1, idPlanning.c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 2, jour);
+    sqlite3_bind_int(stmt, 3, heureIndex);
+    
+    int result = sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+    
+    return (result == SQLITE_DONE);
+}
+
+
+//concernant les créneaux
+void Database::createTableCreneaux(){
+    const char* sql =
+    "CREATE TABLE IF NOT EXISTS Creneau ("
+    " id TEXT PRIMARY KEY,"
+    " id_planning TEXT,"
+    " iddossierpatient TEXT,"
+    " jour INTEGER NOT NULL,"
+    " heure_index INTEGER NOT NULL"
+    " motif TEXT,"
+    " date_reservation TEXT,"
+    " FOREIGN KEY (id_planning) REFERENCES Planning(id) ON DELETE CASCADE,"
+    " FOREIGN KEY (iddossierpatient) REFERENCES dossiersmedicals(id),"
+    " UNIQUE(id_planning, jour, heure_index),"
+    ");";
+    char* errMsg = nullptr;
+    sqlite3_exec(db, sql, nullptr, nullptr, &errMsg);
+    if(errMsg) {
+        std::cerr << "Erreur lors de la création de la table creneau: " << errMsg << std::endl;
+        sqlite3_free(errMsg);
+    }
+
+}
+
+
+void Database::saveCreneau(const creneau& cren){
+    sqlite3_stmt* stmt;
+    const char* sql =
+        "INSERT INTO Creneau "
+        "(id, id_planning, iddossierpatient, jour, heure_index, motif, date_reservation) "
+        "VALUES (?, ?, ?, ?, ?, ?, ?);";
+
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+
+    sqlite3_bind_text(stmt, 1, cren.getIdCreneau().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 2, cren.getIdPlanning().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 3, cren.getIdDossierPatient().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_int(stmt, 4, cren.getJour());
+    sqlite3_bind_int(stmt, 5, cren.getHeureIndex());
+    sqlite3_bind_text(stmt, 6, cren.getMotif().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_bind_text(stmt, 7, cren.getDate().c_str(), -1, SQLITE_TRANSIENT);
+    
+
+    if (sqlite3_step(stmt) != SQLITE_DONE) {
+    std::cerr << "Erreur INSERT : " << sqlite3_errmsg(db) << std::endl;
+}
+    sqlite3_finalize(stmt);
+
+}
+vector<creneau> Database::getAllCreneauxByIdPlanning(const string& idPlanning){
+    sqlite3_stmt* stmt;
+    const char* sql =
+        "SELECT id, id_planning, iddossierpatient, jour, heure_index, motif, date_reservation "
+        "FROM Creneau WHERE id_planning = ?;";
+
+    sqlite3_prepare_v2(db, sql, -1, &stmt, nullptr);
+    sqlite3_bind_text(stmt, 1, idPlanning.c_str(), -1, SQLITE_TRANSIENT);
+
+    vector<creneau> list;
+
+    while (sqlite3_step(stmt) == SQLITE_ROW) {
+        creneau cren;
+        cren.setIdCreneau(reinterpret_cast<const char*>(sqlite3_column_text(stmt,0)));
+        cren.setIdPlanning(reinterpret_cast<const char*>(sqlite3_column_text(stmt,1)));
+        cren.setIdDossierPatient(reinterpret_cast<const char*>(sqlite3_column_text(stmt,2)));
+        cren.setJour(sqlite3_column_int(stmt,3));
+        cren.setHeureIndex(sqlite3_column_int(stmt,4));
+        cren.setMotif(reinterpret_cast<const char*>(sqlite3_column_text(stmt,5)));
+        cren.setDate(reinterpret_cast<const char*>(sqlite3_column_text(stmt,6)));
+        list.push_back(cren);
+    }
+
+    sqlite3_finalize(stmt);
+    return list;
+
+}
+void Database::deleteCreneau(const creneau& cren){
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(db,
+        "DELETE FROM creneau WHERE id = ?;",
+        -1, &stmt, nullptr);
+
+    sqlite3_bind_text(stmt, 1, cren.getIdCreneau().c_str(), -1, SQLITE_TRANSIENT);
+    sqlite3_step(stmt);
+    sqlite3_finalize(stmt);
+
+}
+
+int Database::getCreneauCount(){
+    sqlite3_stmt* stmt;
+    sqlite3_prepare_v2(db, "SELECT COUNT(*) FROM Creneau;", -1, &stmt, nullptr);
+
+    int count = 0;
+    if (sqlite3_step(stmt) == SQLITE_ROW)
+        count = sqlite3_column_int(stmt, 0);
+
+    sqlite3_finalize(stmt);
+    return count;
 
 }
 

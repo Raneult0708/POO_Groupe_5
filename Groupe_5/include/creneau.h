@@ -10,25 +10,46 @@ class creneau
 {
     public:
         creneau();
+        creneau(int i, int j, const string& iddos, const string& motif, const string& idplan);
         ~creneau();
         creneau(const creneau& other);
+        std::string getIdDossierPatient() const;
+        std::string getIdCreneau() const;
+        std::string getIdPlanning() const;
+        int getJour() const;
+        int getHeureIndex() const;
+        std::string getMotif() const;
+        std::string getDate() const;
+        std::string getHeureDebut() const { return heureDebut; }
+        std::string getHeureFin() const { return heureFin; }
 
-        string Getdate();
-        void Setdate(string val);
-        string Getheure_debut();
-        void Setheure_debut(string val);
-        string Getheure_fin();
-        void Setheure_fin(string val);
-        bool Getstatut();
-        void Setstatut(bool val);
+        void setIdDossierPatient(const std::string& id);
+        void setIdCreneau(const std::string& id);
+        void setIdPlanning(const std::string& id);
+        void setJour(int j);
+        void setHeureIndex(int index);
+        void setMotif(const std::string& m);
+        void setDate(const std::string& d);
+
+        void genererHoraire();
+        string generer_id();
+        void create_date();
+        static int compteurcreneaux;
 
     protected:
 
     private:
         string iddossierpatient;
-        int position_x;
-        int position_y;
-        bool statut;
+        string idCreneau;
+        string idPlanning;
+        int jour;
+        int heureIndex;
+        string motif;
+        string date;
+        string heureDebut;
+        string heureFin;
+
 };
 
 #endif // CRENEAU_H
+

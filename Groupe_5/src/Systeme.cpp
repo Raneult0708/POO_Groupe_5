@@ -123,21 +123,21 @@ void Systeme::afficherMainMenu(){
 
     }
 
-    cout << "2. Connectez-vous en tant que professinnel de santé avec les identifiants qui vous ont été fournis lors de la création de votre compte.\n" << endl;
-    cout << "3. Quitter le système." << endl;
+    cout << "2. Connectez-vous en tant que professinnel de santé avec les identifiants qui vous ont été fournis lors de la création de votre compte.\n" << endl; //fait
+    cout << "3. Quitter le système." << endl; //fait
     cout << "================================================================\n\n" << endl;
 
 }
 
 void Systeme::afficherAdminMenu(){
                 cout << "=============================MENU ADMIN=========================\n\n" << endl;
-                cout << "1. Créer le compte d'un nouveau professionnel de santé.\n" << endl;
-                cout << "2. Supprimer le compte d'un professionnel de santé.\n" << endl;
-                cout << "3. Modifier le rôle d'un professionnel de santé.\n" << endl;
+                cout << "1. Créer le compte d'un nouveau professionnel de santé.\n" << endl; //fait
+                cout << "2. Supprimer le compte d'un professionnel de santé.\n" << endl; //fait
+                cout << "3. Modifier le rôle d'un professionnel de santé.\n" << endl; //fait
                 cout << "4. Voir un dossier médical (avec autorisations du médecin traitant).\n" << endl;
-                cout << "5. Voir les statistiques sur l'utilisation du système.\n" << endl;
+                cout << "5. Voir les statistiques sur l'utilisation du système.\n" << endl; //fait
                 cout << "6. Archiver un dossier médical\n" << endl;
-                cout << "7. Se déconnecter." << endl;
+                cout << "7. Se déconnecter." << endl; //fait
                 cout << "================================================================\n\n" << endl;
 
 }
@@ -152,10 +152,9 @@ void Systeme::afficherMedecinMenu(){
     cout << "3. Faire des ajouts dans un dossier médical." << endl; //fait
     cout << "4. Faire des suppressions dans un dossier médical." << endl; //fait
     cout << "5. Voir les statistiques du système." << endl; //fait
-    cout << "6. Voir son planning." << endl;
-    cout << "7. Voir les consultations qui lui sont programmer." << endl;
-    cout << "8. Supprimer un dossier médical." << endl; //fait
-    cout << "9. Se déconnecter." << endl; //fait
+    cout << "6. Voir son planning." << endl; //fait
+    cout << "7. Supprimer un dossier médical." << endl; //fait
+    cout << "8. Se déconnecter." << endl; //fait
     cout << "================================================================\n\n" << endl;
 }
 
@@ -164,8 +163,8 @@ void Systeme::afficherInfirmierMenu(){
     cout << "1. Voir les disponibilités d'un médecin.\n" << endl;
     cout << "2. Programmer un dossier médical.\n" << endl;
     cout << "3. Créer un dossier médical.\n" << endl;
-    cout << "4. Voir les statistiques du système.\n" << endl;
-    cout << "5. Se déconnecter." << endl;
+    cout << "4. Voir les statistiques du système.\n" << endl; //fait
+    cout << "5. Se déconnecter." << endl; //fait
     cout << "================================================================\n\n" << endl;
 }
 

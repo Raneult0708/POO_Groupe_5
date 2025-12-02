@@ -78,6 +78,25 @@ class Database
         void deleteExamenmedical(const Examenmedical& exa);
         Examenmedical getExamenById(const string& id);
 
+        //concernant les planning
+        void savePlanning(const Planning& plan);
+        Planning getPlanningByIdMedecin(const string& idMedecin);
+        int getPlanningCount();
+        void creerPlanningComplet(const Planning& plan);
+        Planning chargerPlanningComplet(const string& idMedecin);
+        bool reserverCreneau(const string& idPlanning, int jour, int heureIndex,
+                               const string& idDossierPatient, const string& motif);
+        bool libererCreneau(const string& idPlanning, int jour, int heureIndex);
+
+
+        //concernant les créneaux
+        void saveCreneau(const creneau& cren);
+        vector<creneau> getAllCreneauxByIdPlanning(const string& idPlanning);
+        void deleteCreneau(const creneau& cren);
+        int getCreneauCount();
+
+
+
 
 
     private:
@@ -89,6 +108,8 @@ class Database
         void createTablePrescription();
         void createTableConsultation();
         void createTableExamenMedical();
+        void createTablePlanning();
+        void createTableCreneaux();
         Database(const std::string& dbFile);
 
     protected:

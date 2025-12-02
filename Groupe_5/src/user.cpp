@@ -8,6 +8,7 @@
 #include <ctime>
 #include "../include/Database.h"
 #include "../include/sha256.h"
+#include "../include/Planning.h"
 
 
 using namespace std;
@@ -35,6 +36,10 @@ user::user(string nom, string prenom, string role, string email, string telephon
     Setdernier_login("ert");
     creer_username(nom, prenom);
     //creer_passwordhash(this->password);
+    if(this->role == "medecin"){
+        Planning nouveauPlanning(this->id);
+        Database::getInstance().creerPlanningComplet(nouveauPlanning);
+    }
 };
 user::user(const user& other){
     this->id = other.id;

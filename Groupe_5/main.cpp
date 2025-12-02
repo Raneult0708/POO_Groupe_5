@@ -342,7 +342,7 @@ while (continuer_main)
                                     if (choix_to_use_ajout < 1 || choix_to_use_ajout > 5) {
                                         throw invalid_argument("Choix invalide. Veuillez sélectionner un chiffre entre 1 et 5.\n\n");
                                     }
-                                    
+
                                 }
                                 catch(const std::exception& e)
                                 {
@@ -441,11 +441,11 @@ while (continuer_main)
                                         continuer_ajout = false;
                                         break;
                                     }
-                                
+
                                 default:
                                     break;
                                 }
-                                
+
                                 }
                                 break;
                             }
@@ -471,7 +471,7 @@ while (continuer_main)
                                     if (choix_to_use_suppression < 1 || choix_to_use_suppression > 5) {
                                         throw invalid_argument("Choix invalide. Veuillez sélectionner un chiffre entre 1 et 5.\n\n");
                                     }
-                                    
+
                                 }
                                 catch(const std::exception& e)
                                 {
@@ -523,13 +523,13 @@ while (continuer_main)
                                         continuer_suppression = false;
                                         break;
                                     }
-                                
+
                                 default:
                                     break;
                                 }
-                                
+
                                 }
-                                
+
                                 break;
                             }
 
@@ -543,12 +543,12 @@ while (continuer_main)
                             break;
 
                         case 6:
-
-
-                            break;
+                            {
+                                Planning planning = Database::getInstance().chargerPlanningComplet(h.Getid());
+                                planning.afficherPlanning();
+                                break;
+                            }                            
                         case 7:
-                            break;
-                        case 8:
                             {
                                 cout << "Quel est l'id du dossier médical à supprimer ? " << endl;
                                 string iddos;
@@ -557,9 +557,7 @@ while (continuer_main)
                                 Database::getInstance().deleteDossier(dos);
                                 break;
                             }
-                            
-
-                        case 9:
+                        case 8:
                             {
                                 continuer_medecin = false;
                                 cout << "Vous venez de vous déconnecter. Bye." << endl;
@@ -572,7 +570,7 @@ while (continuer_main)
 
                 }
                 }
-                
+
 
             }else{
                 cout << "Échec de l'authentification." << endl;
@@ -596,5 +594,3 @@ while (continuer_main)
 
     return 0;
 }
-
-
