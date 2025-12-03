@@ -122,7 +122,8 @@ creneau& Planning::getCreneau(int jour, int heure) { return grilles[jour][heure]
 string Planning::generer_id(){
 
     const string id_base = "PLAN";
-    int id_pre = Planning::compteurplanning + 1;
+    Planning::compteurplanning++;
+    int id_pre = Planning::compteurplanning;
     if (id_pre < 10){
         return id_base + "00" + to_string(id_pre);
     }else if (id_pre < 100 && id_pre >= 10){

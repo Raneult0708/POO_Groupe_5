@@ -199,11 +199,11 @@ string user::generer_password(){
 string user::generer_id(){
 
     const string id_base = "174859665";
-    int id_pre = user::compteurUtilisateurs + 1;
+    int id_pre = user::compteurUtilisateurs - 1;
     if (id_pre < 10){
-        return id_base + "0" + to_string(id_pre);
-    }else if (id_pre < 100){
         return id_base + "00" + to_string(id_pre);
+    }else if (id_pre < 100 &&  id_pre >= 10){
+        return id_base + "0" + to_string(id_pre);
     }else {
         return id_base + to_string(id_pre);
     }

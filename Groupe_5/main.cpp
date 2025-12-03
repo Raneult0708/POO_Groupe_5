@@ -184,6 +184,7 @@ while (continuer_main)
         }
     case 2:
         {
+            
             cout << "Vous avez choisi de vous connecter en tant que professionnel de santé." << endl;
             string username_input;
             cout << "Entrez votre nom d'utilisateur : ";
@@ -192,6 +193,7 @@ while (continuer_main)
             cout << "Entrez votre mot de passe : ";
             cin >> password_input;
             user h = Database::getInstance().getUserByUsername(username_input);
+            cout << "DEBUG: ifpasswordischanged = " << h.Getifpasswordischanged() << endl;
             if(h.authentifier(username_input, password_input)){
                 cout << "Authentification réussie !" << endl;
                 cout << "================================================================\n\n" << endl;
@@ -209,6 +211,7 @@ while (continuer_main)
                 if(h.modifier_password(old_pwd, new_pwd)){
                     cout << "Le mot de passse a été bien changé" << endl;
                     h.Setifpasswordischanged(true);
+                    Database::getInstance().modifierUserfirstconnection(h);
                     break;
                 }else{
                     cout << "Le mot de passe n'a pas été bien changé, reprenez, il vous reste " << 3 - i + 1 << " tentatives." << endl;
@@ -262,31 +265,61 @@ while (continuer_main)
                                 cout << "Quel est l'ID du médecin qui effectuera la consultation ? " << endl;
                                 string id;
                                 cin >> id;
+                                Planning planning = Database::getInstance().chargerPlanningComplet(id);
+    
+                               // Vérifier que le planning existe
+                                if (planning.getIdPlanning().empty()) {
+                                    cout << Couleur::ROUGE << "Aucun planning trouvé pour ce médecin" << Couleur::RESET << endl;
+                                    break;
+                                }
                                 cout << "Quel sera le jour de la consultation ?" << endl;
                                 systeme.afficherlesjours();
                                 string jour;
                                 cin >> jour;
                                 if (!std::all_of(jour.begin(), jour.end(), ::isdigit)) {
-                                    throw std::invalid_argument("Erreur: Veuillez entrer un chiffre (1, ... , 5), non une lettre ou un mot.\n\n");
+                                    cout << Couleur::ROUGE << "Erreur: Veuillez entrer un chiffre" << Couleur::RESET << endl;
                                     break;
                                 }
                                 int veryjour = stoi(jour);
+                                if (veryjour < 0 || veryjour >= 5) {
+                                    cout << Couleur::ROUGE << "Jour invalide (0-4)" << Couleur::RESET << endl;
+                                    break;
+                                }
                                 cout << "Quel sera l'heure de la consultation ?" << endl;
                                 systeme.afficherleshoraires();
                                 string horaire;
                                 cin >> horaire;
                                 if (!std::all_of(horaire.begin(), horaire.end(), ::isdigit)) {
-                                    throw std::invalid_argument("Erreur: Veuillez entrer un chiffre (1, ... , 5), non une lettre ou un mot.\n\n");
+                                    cout << Couleur::ROUGE << "Erreur: Veuillez entrer un chiffre" << Couleur::RESET << endl;
                                     break;
                                 }
                                 int veryhoraire = stoi(horaire);
-
+                                if (veryhoraire < 0 || veryhoraire >= 16) {
+                                    cout << Couleur::ROUGE << "Horaire invalide (0-15)" << Couleur::RESET << endl;
+                                    break;
+                                }
                                 cout << "Quel est l'ID du dossier du patient qui veut subir une consultation ? " << endl;
                                 string iddos;
                                 cin >> iddos;
-
-                                Planning planning = Database::getInstance().chargerPlanningComplet(id);
-                                Database::getInstance().reserverCreneau(planning.getIdPlanning(), veryjour, veryhoraire, iddos, "Consultation générale");
+                                Dossiermedical dossier = Database::getInstance().getDossierById(iddos);
+                                if (dossier.GetIddossiermedicale().empty()) {
+                                    cout << Couleur::ROUGE << "Dossier médical inexistant" << Couleur::RESET << endl;
+                                    break;
+                                }
+                                bool success = Database::getInstance().reserverCreneau(
+                                    planning.getIdPlanning(), 
+                                    veryjour, 
+                                    veryhoraire, 
+                                    iddos, 
+                                    "Consultation générale"
+                                );
+                                if (success) {
+                                    cout << Couleur::VERT << "Consultation programmée avec succès!" << Couleur::RESET << endl;
+                                    cout << "Jour: " << veryjour << " | Horaire: " << veryhoraire << endl;
+                                    Planning planningMisAJour = Database::getInstance().chargerPlanningComplet(id);
+                                } else {
+                                    cout << Couleur::ROUGE << "Échec de la réservation (créneau déjà occupé ?)" << Couleur::RESET << endl;
+                                }
                                 break;
                             }
 
@@ -295,7 +328,8 @@ while (continuer_main)
                                 Dossiermedical dosm;
                                 Database::getInstance().saveDossier(dosm);
                                 systeme.saisir_patient(dosm.GetIddossiermedicale());
-                                cout << Couleur::VERT << "Dossier crée avec succès."  << Couleur::RESET << endl;
+                                cout << Couleur::VERT << "Dossier N°" << dosm.GetIddossiermedicale() << "  crée avec succès."  << Couleur::RESET << endl;
+                                break;
 
                             }
 
@@ -303,7 +337,6 @@ while (continuer_main)
                         {
 
                             Statistiques stats;
-                            stats.importerCSV("data.csv");
                             cout << stats.afficher() << "\n" << endl;
                         }
 
@@ -336,7 +369,7 @@ while (continuer_main)
                                 throw std::invalid_argument("Erreur: Veuillez entrer un chiffre (1, ... , 6), non une lettre ou un mot.\n\n");
                             }
                             choix_to_use_medecin = stoi(medecin_choix);
-                            if (choix_to_use_medecin < 1 || choix_to_use_medecin > 6) {
+                            if (choix_to_use_medecin < 1 || choix_to_use_medecin > 7) {
                                 throw invalid_argument("Choix invalide. Veuillez sélectionner un chiffre entre 1 et 6.\n\n");
                             }
                         }
@@ -400,7 +433,7 @@ while (continuer_main)
                                         cin >> type;
                                         cout << "Donnez toute la description de l'antécédent (ne toucher la touche entrée que si vous avez totalement fini de mettre toute la description)" << endl ;
                                         string description;
-                                        cin >> description;
+                                        getline(std::cin >> std::ws, description);
                                         string idpro = h.Getid();
                                         Antecedent ant(type, description, idpro, iddos);
                                         Database::getInstance().saveAntecedent(ant);

@@ -40,6 +40,7 @@ class Database
         std::vector<user> getAllUsers();
         int getUserMedecinCount();
         int getUserInfirmierCount();
+        void modifierUserfirstconnection(const user& u);
 
         //concernant les dossiers médicaux
         Dossiermedical getDossierById(const string& id);

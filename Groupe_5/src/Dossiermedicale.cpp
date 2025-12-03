@@ -11,7 +11,7 @@ int Dossiermedical::compteurdosiers = Database::getInstance().getDossierCount();
 Dossiermedical::Dossiermedical()
 {
     this->iddossiermedicale = generer_id();
-    this->dateCreation = std::time(nullptr);
+    create_date();
     this->dateDerniereModif = dateCreation;
     this->statut = false;
     this->authforAdminByMed = false;
@@ -155,7 +155,8 @@ Dossiermedical Dossiermedical::dossiermedicalrecover(const long& id_dossier){
 string Dossiermedical::generer_id(){
 
     const string id_base = "DOS";
-    int id_pre = Dossiermedical::compteurdosiers + 1;
+    Dossiermedical::compteurdosiers++;
+    int id_pre = Dossiermedical::compteurdosiers;
     if (id_pre < 10){
         return id_base + "00" + to_string(id_pre);
     }else if (id_pre < 100 && id_pre >= 10){
@@ -164,3 +165,17 @@ string Dossiermedical::generer_id(){
         return id_base + to_string(id_pre);
     }
 };
+
+void Dossiermedical::create_date(){
+    auto now = std::time(nullptr);
+    auto tm = *std::localtime(&now);
+
+
+    this->dateCreation = std::to_string(tm.tm_year + 1900) + "-" +
+                    (tm.tm_mon + 1 < 10 ? "0" : "") + std::to_string(tm.tm_mon + 1) + "-" +
+                    (tm.tm_mday < 10 ? "0" : "") + std::to_string(tm.tm_mday) + " " +
+                    (tm.tm_hour < 10 ? "0" : "") + std::to_string(tm.tm_hour) + ":" +
+                    (tm.tm_min < 10 ? "0" : "") + std::to_string(tm.tm_min) + ":" +
+                    (tm.tm_sec < 10 ? "0" : "") + std::to_string(tm.tm_sec);
+
+}

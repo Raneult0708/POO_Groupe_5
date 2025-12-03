@@ -187,7 +187,8 @@ std::ostream& operator<<(std::ostream& os, const Patient& obj) {
 string Patient::generer_id(){
 
     const string id_base = "PAT";
-    int id_pre = Patient::compteurpatient + 1;
+    Patient::compteurpatient++;
+    int id_pre = Patient::compteurpatient;
     if (id_pre < 10){
         return id_base + "00" + to_string(id_pre);
     }else if (id_pre < 100 && id_pre >= 10){

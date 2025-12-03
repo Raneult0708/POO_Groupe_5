@@ -67,6 +67,7 @@ public:
 
     bool archiver();  // Change statut
     bool exporterCSV(const std::string& path) const; // Exporte sous forme CSV
+    void create_date();
 };
 
 #endif

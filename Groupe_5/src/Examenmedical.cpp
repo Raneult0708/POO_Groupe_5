@@ -96,7 +96,8 @@ std::ostream& operator<<(std::ostream& os, const Examenmedical& obj) {
 string Examenmedical::generer_id(){
 
     const string id_base = "EXM";
-    int id_pre = Examenmedical::compteurexamemedi + 1;
+    Examenmedical::compteurexamemedi++;
+    int id_pre = Examenmedical::compteurexamemedi;
     if (id_pre < 10){
         return id_base + "00" + to_string(id_pre);
     }else if (id_pre < 100 && id_pre >= 10){

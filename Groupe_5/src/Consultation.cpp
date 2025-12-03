@@ -156,7 +156,8 @@ std::ostream& operator<<(std::ostream& os, const Consultation& obj) {
 string Consultation::generer_id(){
 
     const string id_base = "CONS";
-    int id_pre = Consultation::compteurscons + 1;
+    Consultation::compteurscons++;
+    int id_pre = Consultation::compteurscons;
     if (id_pre < 10){
         return id_base + "00" + to_string(id_pre);
     }else if (id_pre < 100 && id_pre >= 10){

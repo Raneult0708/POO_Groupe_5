@@ -126,7 +126,8 @@ std::ostream& operator<<(std::ostream& os, const Prescription& obj) {
 string Prescription::generer_id(){
 
     const string id_base = "PRES";
-    int id_pre = Prescription::compteurprescrip + 1;
+    Prescription::compteurprescrip++;
+    int id_pre = Prescription::compteurprescrip;
     if (id_pre < 10){
         return id_base + "00" + to_string(id_pre);
     }else if (id_pre < 100 && id_pre >= 10){

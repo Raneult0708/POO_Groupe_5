@@ -24,7 +24,7 @@ void Systeme::afficherMainMenu(){
     cout << "================================================================" << endl;
     cout << "******** Bienvenue dans le système de gestion médicales ********" << endl;
     cout << "================================================================" << endl;
-    cout << "1. Connectez-vous en tant qu'administrateur" << endl; //fait
+    cout << "1. Connectez-vous en tant qu'administrateur" << endl; //fait //testé
 
     cout << "2. Connectez-vous en tant que professinnel de santé avec les identifiants qui vous ont été fournis lors de la création de votre compte.\n" << endl; //fait
     cout << "3. Quitter le système." << endl; //fait
@@ -34,11 +34,11 @@ void Systeme::afficherMainMenu(){
 
 void Systeme::afficherAdminMenu(){
                 cout << "=============================MENU ADMIN=========================\n\n" << endl;
-                cout << "1. Créer le compte d'un nouveau professionnel de santé.\n" << endl; //fait
-                cout << "2. Supprimer le compte d'un professionnel de santé.\n" << endl; //fait
+                cout << "1. Créer le compte d'un nouveau professionnel de santé.\n" << endl; //fait //testé
+                cout << "2. Supprimer le compte d'un professionnel de santé.\n" << endl; //fait //testé
                 cout << "3. Modifier le rôle d'un professionnel de santé.\n" << endl; //fait
-                cout << "4. Voir un dossier médical (avec autorisations du médecin traitant).\n" << endl; //fait
-                cout << "5. Voir les statistiques sur l'utilisation du système.\n" << endl; //fait
+                cout << "4. Voir un dossier médical (avec autorisations du médecin traitant).\n" << endl; //fait //testé
+                cout << "5. Voir les statistiques sur l'utilisation du système.\n" << endl; //fait //testé
                 cout << "6. Se déconnecter." << endl; //fait
                 cout << "================================================================\n\n" << endl;
 

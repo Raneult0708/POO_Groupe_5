@@ -3,6 +3,7 @@
 #include "../include/Dossiermedicale.h"
 #include "../include/user.h"
 #include "../include/Patient.h"
+#include "../include/Database.h"
 #include <sstream>
 #include <fstream>
 #include <iostream>
@@ -15,12 +16,12 @@ using namespace std;
 // Constructeur par d�faut
 Statistiques::Statistiques()
 {
-    this->nombreConsultations = Consultation::compteurscons;
-    this->nombreDossiermedicaux = Dossiermedical::compteurdosiers;
-    this->nombreInfirmiers = user::compteurUtilisateursInfirmier;
-    this->nombreMedecins = user::compteurUtilisateursMedecin;
-    this->nombrePatients = Patient::compteurpatient;
-    this->nombreUtilisateurs = user::compteurUtilisateurs;
+    this->nombreConsultations = Database::getInstance().getConsultationCount();
+    this->nombreDossiermedicaux = Database::getInstance().getDossierCount();
+    this->nombreInfirmiers = Database::getInstance().getUserInfirmierCount();
+    this->nombreMedecins = Database::getInstance().getUserMedecinCount();
+    this->nombrePatients = Database::getInstance().getPatientCount();
+    this->nombreUtilisateurs = Database::getInstance().getUserCount();
 }
 
 

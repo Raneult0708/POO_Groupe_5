@@ -5,6 +5,7 @@
 int creneau::compteurcreneaux = Database::getInstance().getCreneauCount();
 //constructors
 creneau::creneau(){
+    this->idCreneau = generer_id();
 
 }
 creneau::creneau(int j, int h, const string& iddos, const string& motif, const string& idplan)  {
@@ -107,7 +108,8 @@ void creneau::genererHoraire() {
 string creneau::generer_id(){
 
     const string id_base = "CREN";
-    int id_pre = creneau::compteurcreneaux + 1;
+    creneau::compteurcreneaux++;
+    int id_pre = creneau::compteurcreneaux;
     if (id_pre < 10){
         return id_base + "00" + to_string(id_pre);
     }else if (id_pre < 100 && id_pre >= 10){

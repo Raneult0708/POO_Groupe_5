@@ -104,6 +104,10 @@ bool admin::modifier_role(long user_id, string new_role){
         u.Setrole(new_role);
         db.modifierUserrole(u);
         if(db.getUserById(id).Getrole() != old_role){
+            if(db.getUserById(id).Getrole() == "medecin"){
+                Planning nouveauPlanning(db.getUserById(id).Getid());
+                Database::getInstance().creerPlanningComplet(nouveauPlanning);
+            }
             return true;
         }
         else {

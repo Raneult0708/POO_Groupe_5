@@ -68,7 +68,7 @@ void Antecedent::setDate(const string& date) {
 }
 
 void Antecedent::setAjoutePar(const string& idpro) {
-    this->ajoutePar = Database::getInstance().getUserById(idpro).Getnom() + Database::getInstance().getUserById(idpro).Getprenom();
+    this->ajoutePar = Database::getInstance().getUserById(idpro).Getnom() + " " + Database::getInstance().getUserById(idpro).Getprenom();
 }
 void Antecedent::setIdAntecedent(const string& id){
     idAntecedent = id;
@@ -89,7 +89,8 @@ std::ostream& operator<<(std::ostream& os, const Antecedent& obj) {
 string Antecedent::generer_id(){
 
     const string id_base = "ANT";
-    int id_pre = Antecedent::compteurants + 1;
+    Antecedent::compteurants++;
+    int id_pre = Antecedent::compteurants;
     if (id_pre < 10){
         return id_base + "00" + to_string(id_pre);
     }else if (id_pre < 100 && id_pre >= 10){
