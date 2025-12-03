@@ -17,6 +17,11 @@ using namespace std;
 class Systeme
 {
     public:
+#ifdef _WIN32
+    // Déclaration uniquement → windows.h sera dans le .cpp
+    static void initConsole();
+    static void setWindowsColor(short color);
+#endif
         Systeme();
         ~Systeme();
 

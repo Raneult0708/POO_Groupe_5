@@ -6,6 +6,7 @@
 #include <ctime>
 #include "../include/Couleur.h"
 #include <cstring>
+#include <sqlite3.h>
 
 Database::Database(const std::string& dbFile) {
     if (sqlite3_open(dbFile.c_str(), &db)) {
@@ -1141,7 +1142,7 @@ Planning Database::chargerPlanningComplet(const string& idMedecin) {
 }
 bool Database::reserverCreneau(const string& idPlanning, int jour, int heureIndex,
                                const string& idDossierPatient, const string& motif) {
-                                
+
     sqlite3_stmt* stmt;
     const char* sql =
         "UPDATE Creneau "
@@ -1181,7 +1182,7 @@ bool Database::reserverCreneau(const string& idPlanning, int jour, int heureInde
 
         if (sqlite3_step(check) == SQLITE_ROW) {
             //string idCren = reinterpret_cast<const char*>(sqlite3_column_text(check, 0));
-           /* const char* idPatient = reinterpret_cast<const char*>(sqlite3_column_text(check, 1));
+            const char* idPatient = reinterpret_cast<const char*>(sqlite3_column_text(check, 1));
             cout << Couleur::JAUNE << "Créneau trouvé (id=" << idCren << ")" << Couleur::RESET << endl;
             if (idPatient != nullptr && strlen(idPatient) > 0) {
                 cout << Couleur::ROUGE << "→ Déjà occupé par patient: " << idPatient << Couleur::RESET << endl;

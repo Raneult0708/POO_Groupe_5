@@ -7,11 +7,6 @@
 *.o
 *.obj
 
-#Code::blocks project files
-*.cbp
-*.layout
-*.depends
-*.depend
 # Code::blocks workspace files
 *.workspace
 

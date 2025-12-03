@@ -5,7 +5,13 @@
 #include "../include/Couleur.h"
 #include <limits> //pour std::numeric_limits
 
+
 #include <string>
+
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+
 using namespace std;
 
 Systeme::Systeme()
@@ -156,7 +162,15 @@ void Systeme::afficheroptionmodificationdossiermediacl(){
 
 
 void Systeme::afficherAsciiArt() {
-    std::cout << Couleur::CYAN_CLAIR << "\n";
+    // Activer le support ANSI sur Windows
+    HANDLE hOut = GetStdHandle(STD_OUTPUT_HANDLE);
+    if (hOut != INVALID_HANDLE_VALUE) {
+        DWORD dwMode = 0;
+        if (GetConsoleMode(hOut, &dwMode)) {
+            SetConsoleMode(hOut, dwMode | ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+        }
+    }
+        std::cout << Couleur::CYAN_CLAIR << "\n";
     std::cout << "  ███╗   ███╗███████╗██████╗ ██╗██████╗  █████╗ ███████╗███████╗\n";
     std::cout << "  ████╗ ████║██╔════╝██╔══██╗██║██╔══██╗██╔══██╗██╔════╝██╔════╝\n";
     std::cout << "  ██╔████╔██║█████╗  ██║  ██║██║██████╔╝███████║███████╗███████╗\n";
@@ -164,9 +178,9 @@ void Systeme::afficherAsciiArt() {
     std::cout << "  ██║ ╚═╝ ██║███████╗██████╔╝██║██║     ██║  ██║███████║███████║\n";
     std::cout << "  ╚═╝     ╚═╝╚══════╝╚═════╝ ╚═╝╚═╝     ╚═╝  ╚═╝╚══════╝╚══════╝\n";
     std::cout << Couleur::RESET;
+
     std::cout << Couleur::OR << "\n        Système de Gestion Médicale - Version 1.0\n" << Couleur::RESET;
     std::cout << Couleur::ARGENT << "        ========================================\n\n" << Couleur::RESET;
-
 }
 
 void Systeme::afficherleshoraires(){
@@ -202,7 +216,7 @@ void Systeme::saisir_patient(string iddos) {
     std::cout << "------------------------------------------" << std::endl;
 
     std::cout << "1. Nom du patient : ";
-    std::getline(std::cin >> std::ws, nom); 
+    std::getline(std::cin >> std::ws, nom);
 
     std::cout << "2. Prénom du patient : ";
     std::getline(std::cin >> std::ws, prenom);
@@ -245,4 +259,11 @@ void Systeme::saisir_patient(string iddos) {
 
     Patient nouveauPatient(nom, prenom, age, taille, poids, residence, profession, telephone, courriel, situationMatrimoniale, idDossier);
     Database::getInstance().savePatient(nouveauPatient);
+}
+
+void Systeme::setWindowsColor(short color) {
+    #ifdef _WIN32
+    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+    SetConsoleTextAttribute(hConsole, color);
+    #endif
 }

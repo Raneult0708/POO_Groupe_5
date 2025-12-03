@@ -1,13 +1,13 @@
 #ifndef DATABASE_H
 #define DATABASE_H
 
-#include <sqlite3.h>
 #include "../include/user.h"
 #include <string>
 #include <vector>
 #include "../include/Dossiermedicale.h"
 #include "../include/Database.h"
 #include "../include/Planning.h"
+#include "sqlite3.h"
 
 #include <string>
 using namespace std;
